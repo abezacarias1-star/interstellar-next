@@ -46,9 +46,7 @@ export default function InternshipCard({
       data-id={internship.id}
       data-match={matchPct ?? 0}
       onClick={() => onSelect(internship)}
-      style={{
-        animation: `fadeInUp 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) ${animationDelay}s both`,
-      }}
+      style={{ "--enter-delay": `${animationDelay}s` } as React.CSSProperties}
     >
       <div className="exp-card-top">
         <div>

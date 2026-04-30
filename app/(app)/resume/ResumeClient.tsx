@@ -1,10 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 
 import LivePreview from "@/components/resume/LivePreview";
 import ResumeForm from "@/components/resume/ResumeForm";
 import StellaChat from "@/components/resume/StellaChat";
+import Button from "@/components/ui/Button";
+import { useStreamingText } from "@/hooks/useStreamingText";
+import type { ErrorCode } from "@/lib/errors";
 import {
   emptyResumeData,
   hasMinimalContent,
@@ -13,8 +17,17 @@ import {
 } from "@/lib/resume";
 import { initStarfield } from "@/lib/starfield";
 import type { StellaMessage } from "@/lib/stella";
+import {
+  parseUploadedResumeData,
+  stripDataPreamble,
+} from "@/lib/upload-resume";
 
 import { saveResumeAction } from "./actions";
+
+interface SaveError {
+  message: string;
+  code: ErrorCode;
+}
 
 // "apiKey" scene removed in Sprint 3.1: under platform-managed OpenAI keys
 // (Phase 3 Option B), the user never sees a key dialog.
@@ -51,11 +64,26 @@ export default function ResumeClient({
   initialData,
   initialStellaMessages,
 }: ResumeClientProps) {
+  const router = useRouter();
   const [scene, setScene] = useState<Scene>("landing");
   const [data, setData] = useState<ResumeData>(initialData);
   const [template, setTemplate] = useState<ResumeTemplate>("classic");
-  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<SaveError | null>(null);
   const [isSaving, startSaving] = useTransition();
+  // Separate transition for the final-scene "Save to My Profile" button so
+  // it doesn't share its loading state with the form's "Save Draft" button.
+  const [isProfileSyncing, startProfileSync] = useTransition();
+
+  // ── Upload flow state (Sprint 3.4) ────────────────────────────────────
+  // `uploadStatus` is the streaming preamble text shown in the uploading
+  // scene (model dictates the wording, e.g. "Extracting your contact info,
+  // education, experience, and skills…"). `lastUploadedFile` is kept so the
+  // retry button can re-stream the same file without re-prompting.
+  const [uploadStatus, setUploadStatus] = useState<string>("");
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [lastUploadedFile, setLastUploadedFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const { start: startStream, abort: abortStream } = useStreamingText();
 
   const cleanupRef = useRef<(() => void) | null>(null);
 
@@ -79,12 +107,99 @@ export default function ResumeClient({
     startSaving(async () => {
       const result = await saveResumeAction(formData);
       if ("error" in result) {
-        setSaveError(result.error);
+        setSaveError({ message: result.error, code: result.code });
         return;
       }
       onSuccess?.();
     });
   };
+
+  // ── Upload orchestration ───────────────────────────────────────────────
+  // Per Sprint 3.4 decision C: we land the user in the form scene with the
+  // extracted fields prefilled and let them review + click Save. Nothing
+  // is auto-persisted from the upload route.
+  const handleUpload = useCallback(
+    async (file: File) => {
+      setUploadError(null);
+      setUploadStatus("Reading your file…");
+      setLastUploadedFile(file);
+      setScene("uploading");
+
+      const formData = new FormData();
+      formData.set("file", file);
+
+      await startStream({
+        url: "/api/stella/upload-resume",
+        body: formData,
+        onToken: (acc) => {
+          // Show the model's preamble line ("Extracting…") in the
+          // uploading scene; hide the <data> JSON block from the user.
+          const preamble = stripDataPreamble(acc);
+          if (preamble) setUploadStatus(preamble);
+        },
+        onDone: (final) => {
+          const parsed = parseUploadedResumeData(final);
+          if (!parsed || Object.keys(parsed).length === 0) {
+            setUploadError(
+              "We couldn't extract structured information from this resume. Try a different file or use the chat option.",
+            );
+            return;
+          }
+          // Spread merge: extracted fields overwrite empty defaults; any
+          // fields the model couldn't fill keep their existing values.
+          setData((prev) => ({ ...prev, ...parsed }));
+          setUploadStatus("");
+          setUploadError(null);
+          setScene("form");
+        },
+        onError: (msg) => {
+          setUploadError(msg);
+        },
+      });
+    },
+    [startStream],
+  );
+
+  const handleCancelUpload = useCallback(() => {
+    abortStream();
+    setUploadStatus("");
+    setUploadError(null);
+    setLastUploadedFile(null);
+    setScene("landing");
+  }, [abortStream]);
+
+  const handleRetryUpload = useCallback(async () => {
+    if (!lastUploadedFile) return;
+    await handleUpload(lastUploadedFile);
+  }, [lastUploadedFile, handleUpload]);
+
+  // ── Final-scene actions (Sprint 3.4.1) ─────────────────────────────────
+  // Browser-native PDF export. The print stylesheet (globals.css @media
+  // print) hides everything except the .resume-printable subtree, so the
+  // user's "Save as PDF" target is just the resume itself — text-selectable
+  // and ATS-friendly because we let the browser print the real DOM.
+  const handleDownload = useCallback(() => {
+    if (typeof window === "undefined") return;
+    window.print();
+  }, []);
+
+  // Confirm-and-redirect path: persist any unsaved edits one more time, then
+  // navigate to /profile. The resume is auto-saved to public.resumes during
+  // the flow, but tapping this button is the user's explicit "I'm done"
+  // gesture — we sync defensively so the profile page reflects current state.
+  const handleProfileSync = useCallback(() => {
+    setSaveError(null);
+    const formData = new FormData();
+    formData.set("data", JSON.stringify(data));
+    startProfileSync(async () => {
+      const result = await saveResumeAction(formData);
+      if ("error" in result) {
+        setSaveError({ message: result.error, code: result.code });
+        return;
+      }
+      router.push("/profile");
+    });
+  }, [data, router]);
 
   const hasSavedDraft = hasMinimalContent(data);
   const draftRoleLabel = (() => {
@@ -126,15 +241,28 @@ export default function ResumeClient({
                   Upload a PDF or text file and Stella will extract your content,
                   suggest improvements, and prepare it for download.
                 </p>
-                <button
-                  type="button"
-                  className="btn-primary landing-card-btn"
-                  id="uploadResumeTrigger"
-                  disabled
-                  title="Resume upload AI is coming soon"
+                <Button
+                  variant="primary"
+                  size="md"
+                  className="landing-card-btn"
+                  leftIcon={<i className="fas fa-folder-open" />}
+                  onClick={() => fileInputRef.current?.click()}
                 >
-                  <i className="fas fa-folder-open" /> Choose File
-                </button>
+                  Choose File
+                </Button>
+                <input
+                  ref={fileInputRef}
+                  id="uploadResumeFile"
+                  type="file"
+                  accept="application/pdf,text/plain"
+                  className="sr-only"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) void handleUpload(file);
+                    // Reset so re-selecting the same file fires onChange again.
+                    event.target.value = "";
+                  }}
+                />
                 <p className="landing-card-note">
                   Accepts .txt and text-based .pdf files
                 </p>
@@ -240,6 +368,90 @@ export default function ResumeClient({
             ) : null}
           </section>
 
+          {/* Uploading scene (Sprint 3.4) — only mounted while a file is
+              being parsed; falls back to landing on cancel/error. */}
+          {scene === "uploading" ? (
+            <section
+              id="sceneUploading"
+              className="scene fade-in-up"
+              aria-busy="true"
+              aria-live="polite"
+            >
+              <div className="uploading-inner">
+                {uploadError ? (
+                  <>
+                    <div
+                      className="upload-spinner"
+                      aria-hidden="true"
+                      style={{ color: "rgba(248, 113, 113, 0.85)" }}
+                    >
+                      <i className="fas fa-exclamation-triangle" />
+                    </div>
+                    <h3>We hit a snag</h3>
+                    <p
+                      role="alert"
+                      className="uploading-fade-text"
+                      style={{ color: "#fecaca" }}
+                    >
+                      {uploadError}
+                    </p>
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: 12,
+                        justifyContent: "center",
+                        marginTop: 18,
+                        flexWrap: "wrap",
+                      }}
+                    >
+                      <Button
+                        variant="primary"
+                        size="md"
+                        onClick={handleRetryUpload}
+                        disabled={!lastUploadedFile}
+                        leftIcon={<i className="fas fa-rotate-right" />}
+                      >
+                        Try Again
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="md"
+                        onClick={handleCancelUpload}
+                      >
+                        Back to Start
+                      </Button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="upload-spinner" aria-hidden="true">
+                      <i className="fas fa-circle-notch fa-spin" />
+                    </div>
+                    <h3>Stella is reading your resume</h3>
+                    <p className="uploading-fade-text">
+                      {uploadStatus || "Just a moment…"}
+                    </p>
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "center",
+                        marginTop: 18,
+                      }}
+                    >
+                      <Button
+                        variant="ghost"
+                        size="md"
+                        onClick={handleCancelUpload}
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  </>
+                )}
+              </div>
+            </section>
+          ) : null}
+
           {/* Form scene */}
           <section
             id="sceneForm"
@@ -283,7 +495,15 @@ export default function ResumeClient({
 
             {saveError ? (
               <div className="resume-save-error" role="alert">
-                <i className="fas fa-exclamation-triangle" /> {saveError}
+                <i className="fas fa-exclamation-triangle" /> {saveError.message}
+                {saveError.code === "unauthenticated" ? (
+                  <>
+                    {" "}
+                    <a href="/signin" className="resume-save-error__cta">
+                      Sign in
+                    </a>
+                  </>
+                ) : null}
               </div>
             ) : null}
 
@@ -395,31 +615,56 @@ export default function ResumeClient({
                 </div>
               </div>
 
+              {/* `resume-printable` is the print-stylesheet hook: when the
+                  user hits Download PDF, only this subtree stays visible
+                  in the print dialog (see globals.css @media print). */}
               <div
-                className="preview-body final-preview-body"
+                className="preview-body final-preview-body resume-printable"
                 id="finalPreviewBody"
               >
-                <LivePreview data={data} emptyVariant="form" />
+                <LivePreview
+                  data={data}
+                  template={template}
+                  emptyVariant="form"
+                />
               </div>
+
+              {saveError ? (
+                <div className="resume-save-error" role="alert">
+                  <i className="fas fa-exclamation-triangle" />{" "}
+                  {saveError.message}
+                  {saveError.code === "unauthenticated" ? (
+                    <>
+                      {" "}
+                      <a href="/signin" className="resume-save-error__cta">
+                        Sign in
+                      </a>
+                    </>
+                  ) : null}
+                </div>
+              ) : null}
+
               <div className="final-actions">
-                <button
+                <Button
                   type="button"
-                  id="finalDownload"
-                  className="btn-primary final-btn"
-                  disabled
-                  title="PDF export coming soon"
+                  variant="primary"
+                  size="lg"
+                  onClick={handleDownload}
+                  leftIcon={<i className="fas fa-download" />}
                 >
-                  <i className="fas fa-download" /> Download PDF
-                </button>
-                <button
+                  Download PDF
+                </Button>
+                <Button
                   type="button"
-                  id="finalSaveProfile"
-                  className="btn-primary final-btn"
-                  disabled
-                  title="Profile sync coming soon"
+                  variant="secondary"
+                  size="lg"
+                  onClick={handleProfileSync}
+                  isLoading={isProfileSyncing}
+                  loadingText="Syncing…"
+                  leftIcon={<i className="fas fa-user-plus" />}
                 >
-                  <i className="fas fa-user-plus" /> Upload to Student Profile
-                </button>
+                  Save to My Profile
+                </Button>
               </div>
             </div>
           </section>
@@ -505,7 +750,13 @@ export function ResumeLoadingFallback() {
             aria-busy="true"
             aria-live="polite"
           >
-            <i className="fas fa-circle-notch fa-spin" /> Loading your resume…
+            <span className="sr-only">Loading your resume…</span>
+            <div className="is-skeleton is-skeleton-block resume-loading-skeleton__hero" />
+            <div className="resume-loading-skeleton__cards">
+              <div className="is-skeleton is-skeleton-block resume-loading-skeleton__card" />
+              <div className="is-skeleton is-skeleton-block resume-loading-skeleton__card" />
+            </div>
+            <div className="is-skeleton is-skeleton-block resume-loading-skeleton__vault" />
           </div>
         </main>
       </div>

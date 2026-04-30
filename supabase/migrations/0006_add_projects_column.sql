@@ -1,0 +1,32 @@
+-- ============================================================================
+-- InternStellar — Sprint 3.4.5: persist Featured Projects on the profile
+--
+-- Adds a single jsonb column to public.profiles for the user's portfolio
+-- projects. Mirrors the storage shape we already use for technical_skills /
+-- soft_skills — array-of-objects in jsonb, validated/coerced server-side.
+--
+-- Each entry matches the client-side `Project` type:
+--   {
+--     "id": string,
+--     "title": string,
+--     "tags": string[],
+--     "description": string,
+--     "url": string,
+--     "date": string,
+--     "imageSrc": string | null,
+--     "iconClass": string,
+--     "gradientFrom": string,
+--     "gradientTo": string
+--   }
+--
+-- New users start with `[]` (empty array). Existing users keep whatever
+-- they have today — no backfill needed since the previous behavior was
+-- session-only DEFAULT_PROJECTS that never persisted.
+--
+-- Idempotent via `add column if not exists`. RLS policies on profiles
+-- already cover this column (profiles_select_own / profiles_update_own
+-- scope to id = auth.uid()).
+-- ============================================================================
+
+alter table public.profiles
+  add column if not exists projects jsonb not null default '[]'::jsonb;

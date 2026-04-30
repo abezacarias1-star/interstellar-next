@@ -101,14 +101,17 @@ export type Database = {
           created_at: string
           gpa: string
           id: string
+          last_upload_at: string | null
           major: string
           name: string
+          projects: Json
           soft_skills: Json
           status_text: string
           tagline: string
           technical_skills: Json
           university: string
           updated_at: string
+          uploads_today_count: number
           years_exp: string
         }
         Insert: {
@@ -119,14 +122,17 @@ export type Database = {
           created_at?: string
           gpa?: string
           id: string
+          last_upload_at?: string | null
           major?: string
           name?: string
+          projects?: Json
           soft_skills?: Json
           status_text?: string
           tagline?: string
           technical_skills?: Json
           university?: string
           updated_at?: string
+          uploads_today_count?: number
           years_exp?: string
         }
         Update: {
@@ -137,14 +143,17 @@ export type Database = {
           created_at?: string
           gpa?: string
           id?: string
+          last_upload_at?: string | null
           major?: string
           name?: string
+          projects?: Json
           soft_skills?: Json
           status_text?: string
           tagline?: string
           technical_skills?: Json
           university?: string
           updated_at?: string
+          uploads_today_count?: number
           years_exp?: string
         }
         Relationships: []
@@ -316,6 +325,39 @@ export type Database = {
         }
         Update: {
           state?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      skill_gap_analyses: {
+        Row: {
+          company: string
+          created_at: string
+          fingerprint: string
+          jd_text: string
+          job_title: string
+          result: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          company?: string
+          created_at?: string
+          fingerprint: string
+          jd_text: string
+          job_title?: string
+          result: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          company?: string
+          created_at?: string
+          fingerprint?: string
+          jd_text?: string
+          job_title?: string
+          result?: Json
           updated_at?: string
           user_id?: string
         }

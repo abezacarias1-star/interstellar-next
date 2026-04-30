@@ -2,6 +2,7 @@ import { openai } from "@ai-sdk/openai";
 import { streamText, type ModelMessage } from "ai";
 import { revalidatePath } from "next/cache";
 
+import { errorJson } from "@/lib/errors";
 import {
   appendMessage,
   countMessages,
@@ -37,47 +38,64 @@ export async function POST(request: Request): Promise<Response> {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    return Response.json({ error: "Not signed in." }, { status: 401 });
+    const env = errorJson(null, "unauthenticated");
+    return Response.json(env.body, { status: env.status });
   }
 
   let body: ChatRequestBody;
   try {
     body = (await request.json()) as ChatRequestBody;
   } catch {
-    return Response.json({ error: "Invalid JSON body." }, { status: 400 });
+    const env = errorJson(null, "validation", "Invalid JSON body.");
+    return Response.json(env.body, { status: env.status });
   }
 
   const text = typeof body.text === "string" ? body.text.trim() : "";
   if (!text) {
-    return Response.json({ error: "Empty message." }, { status: 400 });
+    const env = errorJson(null, "validation", "Empty message.");
+    return Response.json(env.body, { status: env.status });
   }
   if (text.length > 4000) {
     // OpenAI tokens cost; refuse runaway inputs early.
-    return Response.json(
-      { error: "Message too long (4000 char limit)." },
-      { status: 400 },
-    );
+    const env = errorJson(null, "validation", "Message too long (4000 char limit).");
+    return Response.json(env.body, { status: env.status });
   }
 
-  const conversation = await getOrCreateConversation(user.id);
+  if (!process.env.OPENAI_API_KEY) {
+    const env = errorJson(null, "not_configured");
+    return Response.json(env.body, { status: env.status });
+  }
 
-  // Cap enforcement — both roles count toward the limit.
-  const existingCount = await countMessages(conversation.id, user.id);
+  let conversation;
+  let existingCount: number;
+  try {
+    conversation = await getOrCreateConversation(user.id);
+    // Cap enforcement — both roles count toward the limit.
+    existingCount = await countMessages(conversation.id, user.id);
+  } catch (err) {
+    const env = errorJson(err, "persist_failed");
+    return Response.json(env.body, { status: env.status });
+  }
+
   if (existingCount >= STELLA_MESSAGE_CAP) {
-    return Response.json(
-      {
-        error:
-          "This Stella conversation has reached its turn limit. Click Reset Chat to start a new one.",
-      },
-      { status: 429 },
+    const env = errorJson(
+      null,
+      "rate_limited",
+      "This Stella conversation has reached its turn limit. Click Reset Chat to start a new one.",
     );
+    return Response.json(env.body, { status: env.status });
   }
 
   // Persist the user turn before building the model context so a refresh
   // mid-stream still shows what the user said.
-  await appendMessage(conversation.id, user.id, "user", text);
-
-  const history = await getMessages(conversation.id, user.id);
+  let history;
+  try {
+    await appendMessage(conversation.id, user.id, "user", text);
+    history = await getMessages(conversation.id, user.id);
+  } catch (err) {
+    const env = errorJson(err, "persist_failed");
+    return Response.json(env.body, { status: env.status });
+  }
 
   const messages: ModelMessage[] = [
     { role: "system", content: STELLA_SYSTEM_PROMPT },
@@ -86,16 +104,6 @@ export async function POST(request: Request): Promise<Response> {
       content: m.content,
     })),
   ];
-
-  if (!process.env.OPENAI_API_KEY) {
-    return Response.json(
-      {
-        error:
-          "Stella isn't configured on the server. OPENAI_API_KEY is missing.",
-      },
-      { status: 503 },
-    );
-  }
 
   try {
     const result = streamText({
@@ -135,15 +143,7 @@ export async function POST(request: Request): Promise<Response> {
 
     return result.toTextStreamResponse();
   } catch (err) {
-    console.error("Stella streamText failed:", err);
-    return Response.json(
-      {
-        error:
-          err instanceof Error
-            ? err.message
-            : "Stella couldn't reach the model.",
-      },
-      { status: 502 },
-    );
+    const env = errorJson(err, "upstream_failed", "Stella couldn't reach the model.");
+    return Response.json(env.body, { status: env.status });
   }
 }

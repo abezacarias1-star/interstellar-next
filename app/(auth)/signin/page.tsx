@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 
 import { signIn } from "@/app/(auth)/actions";
+import Button from "@/components/ui/Button";
 import { initStarfield } from "@/lib/starfield";
 
 export default function SignInPage() {
@@ -73,13 +74,17 @@ export default function SignInPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
-            <button
+            <Button
               type="submit"
-              className="auth-btn"
-              disabled={isPending}
+              variant="primary"
+              size="lg"
+              fullWidth
+              isLoading={isPending}
+              loadingText="Signing in…"
+              className="mt-1"
             >
               Log In
-            </button>
+            </Button>
           </form>
 
           <div id="authMessage" className="auth-message">

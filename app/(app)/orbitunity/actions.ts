@@ -8,11 +8,12 @@ import {
   type NewConnectionInput,
 } from "@/lib/connections";
 import { createConnection } from "@/lib/connections.server";
+import { errorResult, type ErrorCode } from "@/lib/errors";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 export type AddConnectionResult =
   | { ok: true; connection: Connection }
-  | { error: string };
+  | { error: string; code: ErrorCode };
 
 function trim(value: unknown, max: number): string | null {
   if (typeof value !== "string") return null;
@@ -25,13 +26,13 @@ export async function addConnectionAction(
   input: NewConnectionInput,
 ): Promise<AddConnectionResult> {
   const name = trim(input.name, 120);
-  if (!name) return { error: "Name is required." };
+  if (!name) return errorResult(null, "validation", "Name is required.");
 
   const role = trim(input.role, 120);
-  if (!role) return { error: "Role is required." };
+  if (!role) return errorResult(null, "validation", "Role is required.");
 
   if (!isConnectionField(input.field)) {
-    return { error: "Invalid field." };
+    return errorResult(null, "validation", "Invalid field.");
   }
 
   // School is optional — the legacy form defaults it to a CO Boulder option,
@@ -42,7 +43,7 @@ export async function addConnectionAction(
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { error: "Not signed in." };
+  if (!user) return errorResult(null, "unauthenticated");
 
   let connection: Connection;
   try {
@@ -53,8 +54,7 @@ export async function addConnectionAction(
       school,
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Failed to save.";
-    return { error: message };
+    return errorResult(err, "persist_failed");
   }
 
   revalidatePath("/orbitunity");

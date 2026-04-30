@@ -18,7 +18,7 @@ export default function ResourceCard({
       href={resource.link}
       target="_blank"
       rel="noopener noreferrer"
-      style={{ animationDelay: `${animationDelay}s` }}
+      style={{ "--enter-delay": `${animationDelay}s` } as React.CSSProperties}
     >
       <div className="nebula-card-icon">
         <i className={`fas ${resource.icon}`} />

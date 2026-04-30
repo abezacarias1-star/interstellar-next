@@ -69,6 +69,9 @@ describe('getProfile', () => {
       bannerSrc: null,
       technicalSkills: [{ name: 'Revit', level: 5 }],
       softSkills: [{ name: 'Leadership', level: 5 }],
+      // Sprint 3.4.5: portfolio projects round-trip through profiles.projects.
+      // The mock row has no `projects` key → coerceProjects returns [].
+      projects: [],
     })
   })
 

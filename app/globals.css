@@ -61,35 +61,17 @@ body {
   justify-content: space-between;
 }
 
+/* Bare `header` rule kept layout-only. The legacy 42px logo-glow styling
+   used to live here and was bleeding onto every page's section <header>
+   (orbit-mission-header, intel-head, telemetry-head, mission-head, pod-head),
+   running an infinite text-shadow keyframe on each one. Removed — section
+   headers now style themselves through their own classes. */
 header {
   display: flex;
   justify-content: flex-start;
   align-items: center;
   padding: 15px 35px;
   pointer-events: auto;
-  font-weight: bold;
-  font-size: 42px;
-  color: white;
-  text-shadow:
-    0 0 12px rgba(255, 255, 255, 0.9),
-    0 0 25px rgba(255, 255, 255, 0.7),
-    0 0 40px rgba(255, 255, 255, 0.5);
-  animation: logoGlow 4s ease-in-out infinite alternate;
-}
-
-@keyframes logoGlow {
-  from {
-    text-shadow:
-      0 0 10px rgba(255, 255, 255, 0.8),
-      0 0 20px rgba(255, 255, 255, 0.6),
-      0 0 35px rgba(255, 255, 255, 0.4);
-  }
-  to {
-    text-shadow:
-      0 0 15px rgba(255, 255, 255, 1),
-      0 0 30px rgba(255, 255, 255, 0.9),
-      0 0 45px rgba(255, 255, 255, 0.6);
-  }
 }
 
 .center-container {
@@ -124,21 +106,11 @@ header {
     0 0 8px rgba(255, 255, 255, 0.6),
     0 0 16px rgba(255, 255, 255, 0.4),
     0 0 22px rgba(255, 255, 255, 0.3);
-  animation: shinePulse 7s linear infinite;
   transform: translateZ(0);
 }
-
-@keyframes shinePulse {
-  0% {
-    background-position: 200% center;
-  }
-  50% {
-    background-position: 0% center;
-  }
-  100% {
-    background-position: 200% center;
-  }
-}
+/* `shinePulse` keyframes removed — `.center-title` is unused in the React
+   tree (legacy class from the Vite-era home page). The infinite background
+   sweep was running on every page that imported globals.css. */
 
 /* ===== Shared Buttons ===== */
 .logout-btn {
@@ -4731,7 +4703,13 @@ input, textarea, select {
 }
 
 .profile-hero-banner {
+  /* CLS guards: explicit height + redundant min-height + aspect-ratio so the
+     box never resizes when the background image loads. `contain: layout`
+     prevents any subtree change from reflowing the rest of the profile page. */
   height: 120px;
+  min-height: 120px;
+  aspect-ratio: 10 / 1;
+  contain: layout paint;
   background: linear-gradient(120deg, #010d17 0%, #012233 40%, #00364d 70%, #004a5c 100%);
   border-radius: 18px 18px 0 0;
   position: relative;
@@ -4764,8 +4742,14 @@ input, textarea, select {
 }
 
 .profile-avatar {
+  /* CLS guards: redundant min-* and aspect-ratio so the avatar slot is
+     reserved before the image loads. */
   width: 88px;
   height: 88px;
+  min-width: 88px;
+  min-height: 88px;
+  aspect-ratio: 1 / 1;
+  contain: layout paint;
   border-radius: 50%;
   background: linear-gradient(135deg, #012233, #024d6a);
   border: 3px solid rgba(0, 207, 255, 0.55);
@@ -4940,53 +4924,93 @@ input, textarea, select {
   flex-shrink: 0;
 }
 
+/* ════════════════════════════════════════════════════════════════════════
+   Profile Strength Ring (Sprint 3.4.7 — full rebuild)
+   ────────────────────────────────────────────────────────────────────────
+   Foolproof centering via CSS grid:
+     1. The wrap is a 76px square with `display: grid; place-items: center`.
+     2. The SVG ring AND the text overlay both occupy the *same grid cell*
+        via `grid-area: 1 / 1`, so they stack visually without any
+        `position: absolute` games and inherit their centering from the
+        wrap automatically.
+   This is the modern, foolproof pattern — no cascade fights, no inline-
+   baseline gotchas, no SVG-transform-vs-overlay layering surprises.
+   ════════════════════════════════════════════════════════════════════════ */
+
 .ps-ring-wrap {
   position: relative;
-  width: 52px;
-  height: 52px;
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
   flex-shrink: 0;
 }
 
+/* Stack SVG and text overlay in a single cell. */
+.ps-ring-wrap > .ps-ring-svg,
+.ps-ring-wrap > .ps-ring-center {
+  grid-area: 1 / 1;
+}
+
 .ps-ring-svg {
-  width: 52px;
-  height: 52px;
+  width: 76px;
+  height: 76px;
   transform: rotate(-90deg);
+  /* Faint cyan halo for the "live indicator" feel without an infinite
+     keyframe burning CPU on every render. */
+  filter: drop-shadow(0 0 6px rgba(0, 207, 255, 0.18));
 }
 
-.ps-ring-track {
-  stroke: rgba(255,255,255,0.07);
+.ps-ring-track,
+.ps-ring-fill {
   stroke-width: 4;
+  fill: none;
 }
-
+.ps-ring-track {
+  stroke: rgba(255, 255, 255, 0.07);
+}
 .ps-ring-fill {
   stroke: #00cfff;
-  stroke-width: 4;
   stroke-linecap: round;
-  transition: stroke-dashoffset 0.9s cubic-bezier(0.34, 1.1, 0.64, 1), stroke 0.5s ease;
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.34, 1.1, 0.64, 1),
+              stroke 0.5s ease;
 }
 
+/* Text overlay: auto-sized to its content. The wrap's `place-items: center`
+   handles vertical + horizontal centering of this whole element within the
+   cell. text-align centers the two stacked spans horizontally within
+   themselves. pointer-events: none lets clicks pass through to the SVG. */
 .ps-ring-center {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  line-height: 1.1;
+  text-align: center;
+  pointer-events: none;
+  line-height: 1;
 }
 
 .ps-pct {
-  font-size: 0.76rem;
+  display: block;
+  margin: 0;
+  padding: 0;
+  font-size: 1.15rem;
   font-weight: 700;
+  line-height: 1;
   color: #00cfff;
+  letter-spacing: -0.02em;
+  /* Tabular nums lock digit-box width so the % doesn't horizontally jitter
+     as the value animates from 17% → 67% etc. */
+  font-feature-settings: "tnum" 1;
+  font-variant-numeric: tabular-nums;
   transition: color 0.5s ease;
 }
 
 .ps-ring-sub {
-  font-size: 0.48rem;
-  font-weight: 400;
-  color: rgba(255,255,255,0.35);
-  letter-spacing: 0.06em;
+  display: block;
+  margin: 4px 0 0 0;
+  padding: 0;
+  font-size: 0.58rem;
+  font-weight: 600;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.5);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
@@ -5025,18 +5049,53 @@ input, textarea, select {
   color: rgba(255,255,255,0.7);
   cursor: pointer;
   text-decoration: none;
-  transition: background 0.17s, border-color 0.17s, transform 0.14s;
+  transition: background 0.17s, border-color 0.17s, transform 0.14s,
+              color 0.17s;
   font-family: inherit;
 }
 
-.ps-step:hover {
+.ps-step:not(:disabled):hover {
   background: rgba(0,207,255,0.1);
   border-color: rgba(0,207,255,0.35);
   transform: translateY(-1px);
   color: rgba(255,255,255,0.92);
 }
 
+.ps-step:not(:disabled):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(0, 207, 255, 0.6);
+}
+
 .ps-step i { font-size: 0.7rem; color: #00cfff; }
+
+/* Done state: completed steps render as disabled <button>s — non-clickable,
+   non-focusable, and visually distinct via the platform-green palette so
+   the user sees at-a-glance which checklist items are still outstanding. */
+.ps-step.is-done,
+.ps-step:disabled {
+  background: rgba(127, 255, 178, 0.06);
+  border-color: rgba(127, 255, 178, 0.2);
+  color: rgba(220, 255, 235, 0.55);
+  cursor: default;
+  transform: none;
+}
+
+.ps-step.is-done i,
+.ps-step:disabled i {
+  color: #7fffb2;
+}
+
+/* Override the normal hover styling so completed pills stay quiet on
+   pointer events (the `:not(:disabled)` selector above already prevents
+   most of these — this is belt-and-suspenders for non-button overrides
+   in component styles). */
+.ps-step.is-done:hover,
+.ps-step:disabled:hover {
+  background: rgba(127, 255, 178, 0.06);
+  border-color: rgba(127, 255, 178, 0.2);
+  color: rgba(220, 255, 235, 0.55);
+  transform: none;
+}
 
 .ps-complete {
   font-size: 0.82rem;
@@ -5361,9 +5420,194 @@ input, textarea, select {
   background: rgba(0, 207, 255, 0.08);
 }
 
+/* ══════════════════════════════════════════════════════════════════════════
+   Featured Projects — modal-based edit affordances (Sprint 3.4.6)
+   --------------------------------------------------------------------------
+   Inline accordion expansion was reverted in favor of a centered modal
+   overlay (see .proj-detail-backdrop / .proj-detail-modal below). Cards
+   stay compact and read-only; clicking opens the modal where, in edit
+   mode, fields become contentEditable and a "Change Cover" button
+   appears on the banner.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* Subtle visual cue while the global edit mode is active — matches the
+   manage-mode hover suppression so cards don't lift while editable. */
+.project-card.is-editing {
+  cursor: pointer;
+}
+.project-card.is-editing:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+/* "Change Cover" overlay button — sits at the bottom of an image area
+   (project card OR modal banner). Both parents must be position: relative
+   for this to anchor correctly. .project-card and .proj-detail-banner
+   both satisfy this. */
+.proj-cover-btn {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border: none;
+  border-top: 1px solid rgba(0, 207, 255, 0.3);
+  background: rgba(8, 13, 30, 0.78);
+  color: rgba(220, 240, 255, 0.92);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: background 0.18s ease, color 0.18s ease;
+  z-index: 4; /* above the banner gradient overlay, below the close button */
+}
+.proj-cover-btn:hover:not(:disabled) {
+  background: rgba(0, 207, 255, 0.22);
+  color: #00eaff;
+}
+.proj-cover-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+.proj-cover-btn i { font-size: 0.85rem; }
+
+/* Inputs used for tags + URL inside the edit modal. */
+.proj-edit-input {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 0.86rem;
+  font-family: inherit;
+  margin-bottom: 10px;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+.proj-edit-input::placeholder {
+  color: rgba(255, 255, 255, 0.32);
+}
+.proj-edit-input:focus {
+  outline: none;
+  border-color: rgba(0, 207, 255, 0.5);
+  background: rgba(0, 207, 255, 0.05);
+}
+
+/* Generic contentEditable placeholder. Any element with a data-placeholder
+   attribute that's currently empty AND editable shows the hint. Used by
+   the modal's title, description, and date fields. */
+[contenteditable="true"][data-placeholder]:empty::before {
+  content: attr(data-placeholder);
+  color: rgba(255, 255, 255, 0.32);
+  pointer-events: none;
+  font-weight: inherit;
+}
+
+/* Modal banner needs `position: relative` so the absolutely-positioned
+   "Change Cover" button anchors to it (the existing rule didn't set
+   positioning since it had no positioned children before). */
+.proj-detail-banner {
+  position: relative;
+}
+
+/* Modal footer holding Delete + Done buttons in edit mode. */
+.proj-detail-edit-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.proj-detail-delete {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 70, 70, 0.35);
+  background: rgba(255, 70, 70, 0.08);
+  color: #ff8888;
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.proj-detail-delete:hover {
+  background: rgba(255, 70, 70, 0.16);
+  border-color: rgba(255, 70, 70, 0.55);
+  color: #ffaaaa;
+}
+
+/* Focus ring for the card-as-button so keyboard users see what's selected. */
+.project-card:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(0, 207, 255, 0.6);
+}
+
+/* Empty state — only visible when there are zero projects in view mode. */
+.proj-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 32px 22px;
+  border: 1px dashed rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  margin-top: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  color: rgba(255, 255, 255, 0.55);
+  text-align: center;
+}
+.proj-empty-state i {
+  font-size: 1.6rem;
+  color: rgba(0, 207, 255, 0.55);
+}
+.proj-empty-state h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+}
+.proj-empty-state p {
+  margin: 0;
+  font-size: 0.82rem;
+  max-width: 360px;
+  line-height: 1.5;
+}
+.proj-empty-state strong { color: #00cfff; }
+
 /* ══════════════════════════════════════════════════════
    Project Detail Modal
 ══════════════════════════════════════════════════════ */
+
+/* Sprint 3.4.7 — entry animations.
+   Backdrop fades in, card fades + scales up. Two separate keyframes so the
+   timing/easing of each can be tuned independently. Honors
+   prefers-reduced-motion: users with that preference see the modal appear
+   instantly with no transition. */
+@keyframes projModalBackdropIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes projModalCardIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 .proj-detail-backdrop {
   position: fixed;
   inset: 0;
@@ -5375,6 +5619,7 @@ input, textarea, select {
   align-items: center;
   justify-content: center;
   padding: 24px 16px;
+  animation: projModalBackdropIn 220ms ease-out both;
 }
 
 .proj-detail-modal {
@@ -5388,7 +5633,17 @@ input, textarea, select {
   position: relative;
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55),
               0 0 0 1px rgba(0, 207, 255, 0.1);
-  animation: sceneEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* `transform-origin: center` is the default — explicit here so the
+     scale-up doesn't drift if a parent style ever changes the origin. */
+  transform-origin: center center;
+  animation: projModalCardIn 280ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proj-detail-backdrop,
+  .proj-detail-modal {
+    animation: none;
+  }
 }
 
 .proj-detail-close {
@@ -6163,6 +6418,39 @@ input, textarea, select {
 .stat-card.stat-is-origin {
   box-shadow: 0 0 0 2px rgba(0, 207, 255, 0.6), 0 0 24px rgba(0, 207, 255, 0.25) !important;
   border-color: rgba(0, 207, 255, 0.55) !important;
+}
+
+/* ── Stat tile expansion (Sprint 3.4.3) ──────────────────────────────────
+   When a stat tile is expanded, anchor the icon to the top so it stays
+   aligned with the value/label as the body grows. The dive hint chevron
+   becomes always-visible while expanded. */
+.stat-card[data-expanded="true"] {
+  align-items: flex-start;
+}
+.stat-card[data-expanded="true"] .stat-dive-hint {
+  color: rgba(0, 207, 255, 0.7);
+}
+.stat-card[data-expanded="true"]:hover {
+  /* Keep the hover lift but don't re-center vertically. */
+  transform: translateY(-2px);
+}
+
+.stat-detail {
+  margin-top: 10px;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: rgba(220, 240, 255, 0.7);
+}
+.stat-detail p {
+  margin: 0;
+}
+.stat-detail p + p {
+  margin-top: 4px;
+}
+/* The clickable card gets a focus ring when keyboard-focused. */
+.stat-card-clickable:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(0, 207, 255, 0.6);
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -8550,6 +8838,10 @@ input, textarea, select {
   gap: 10px;
   transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
   cursor: pointer;
+  /* Entry animation declared in CSS so re-renders don't re-parse the
+     `animation` shorthand. Per-card stagger comes from --enter-delay. */
+  animation: fadeInUp 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+  animation-delay: var(--enter-delay, 0s);
 }
 
 .exp-card:hover {
@@ -9272,6 +9564,7 @@ input, textarea, select {
   overflow: hidden;
   transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
   animation: fadeInUp 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+  animation-delay: var(--enter-delay, 0s);
 }
 
 .nebula-card::before {
@@ -10806,4 +11099,388 @@ html.auth-page {
 .orbit-form.orbit-form-error input,
 .orbit-form.orbit-form-error select {
   border-color: rgba(255, 120, 120, 0.65);
+}
+
+/* ===== StarBubble entrance ===== */
+@keyframes star-bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.star-bubble-enter {
+  animation: star-bubble-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: top;
+}
+
+/* ===== Polish Sprint: skeleton primitives =================================
+   Layout-matching skeletons used by Suspense fallbacks and the SkillGap
+   analyzing state. Each consumer composes these primitives with sized
+   wrapper classes so the skeleton reserves the same footprint as the
+   real content — eliminating CLS when the boundary resolves.            */
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.is-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+  border-radius: 8px;
+}
+
+.is-skeleton-line {
+  height: 12px;
+  border-radius: 6px;
+}
+
+.is-skeleton-line--lg {
+  height: 18px;
+}
+
+.is-skeleton-pill {
+  height: 28px;
+  border-radius: 999px;
+}
+
+.is-skeleton-circle {
+  border-radius: 50%;
+}
+
+.is-skeleton-block {
+  border-radius: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-skeleton {
+    animation: none;
+    background: rgba(255, 255, 255, 0.06);
+  }
+}
+
+/* Profile loading skeleton — sized to match ProfileClient's hero, stats
+   strip, tabs, and tab panel so the Suspense swap is shift-free. */
+.profile-loading-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+
+.profile-loading-skeleton__banner {
+  height: 200px;
+  width: 100%;
+}
+
+.profile-loading-skeleton__header {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  padding: 0 4px;
+}
+
+.profile-loading-skeleton__avatar {
+  height: 96px;
+  width: 96px;
+  flex-shrink: 0;
+}
+
+.profile-loading-skeleton__head-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.profile-loading-skeleton__stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.profile-loading-skeleton__stat {
+  height: 88px;
+}
+
+.profile-loading-skeleton__tabs {
+  display: flex;
+  gap: 10px;
+}
+
+.profile-loading-skeleton__tab {
+  height: 36px;
+  width: 130px;
+}
+
+.profile-loading-skeleton__panel {
+  height: 380px;
+}
+
+@media (max-width: 720px) {
+  .profile-loading-skeleton__stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Resume loading skeleton — landing scene footprint. */
+.resume-loading-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+}
+
+.resume-loading-skeleton__hero {
+  height: 96px;
+}
+
+.resume-loading-skeleton__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.resume-loading-skeleton__card {
+  height: 220px;
+}
+
+.resume-loading-skeleton__vault {
+  height: 100px;
+}
+
+/* Skill Gap analyzing skeleton — same vertical footprint as ResultView so
+   the panel doesn't jump between analyzing → result. */
+.sg-analyzing-skeleton {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 460px;
+}
+
+.sg-analyzing-skeleton__head {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.sg-analyzing-skeleton__ring {
+  height: 128px;
+  width: 128px;
+  flex-shrink: 0;
+}
+
+.sg-analyzing-skeleton__title {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sg-analyzing-skeleton__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .sg-analyzing-skeleton__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sg-analyzing-skeleton__col {
+  height: 220px;
+}
+
+/* Reserve panel height across the SkillGap state machine so empty / input
+   / analyzing / result transitions don't shift the page below it. */
+.skill-gap-section {
+  min-height: 240px;
+}
+
+/* ===== Polish Sprint: hover, focus-visible, transitions =================
+   Universal focus ring + smooth transitions on every interactive surface
+   that lives outside a Tailwind utility-only component. The :where()
+   selector keeps specificity at 0 so component-specific overrides win.   */
+
+:where(button, a, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid rgba(0, 207, 255, 0.65);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.btn-primary,
+.btn-ghost,
+.btn-small,
+.btn-add,
+.btn-remove-entry,
+.profile-tab,
+.fsn-pill,
+.resume-tab,
+.template-card,
+.entry-card,
+.tips-link,
+.landing-card-btn,
+.vault-btn,
+.scene-action-btn,
+.scene-back,
+.star-btn,
+.back-btn,
+.sg-trigger-btn,
+.resume-sync-cta {
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease,
+    opacity 180ms ease;
+}
+
+/* Disabled buttons must not lift / glow on hover — visual cue mirrors the
+   pointer cursor change and avoids implying interactivity. */
+.btn-primary:disabled:hover,
+.btn-ghost:disabled:hover,
+.btn-small:disabled:hover,
+.btn-add:disabled:hover,
+.btn-remove-entry:disabled:hover,
+.scene-action-btn:disabled:hover,
+.vault-btn:disabled:hover,
+.star-btn:disabled:hover,
+.landing-card-btn:disabled:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary,
+  .btn-ghost,
+  .btn-small,
+  .btn-add,
+  .btn-remove-entry,
+  .profile-tab,
+  .fsn-pill,
+  .resume-tab,
+  .template-card,
+  .entry-card,
+  .tips-link,
+  .landing-card-btn,
+  .vault-btn,
+  .scene-action-btn,
+  .scene-back,
+  .star-btn,
+  .back-btn,
+  .sg-trigger-btn,
+  .resume-sync-cta {
+    transition: none;
+  }
+}
+
+.profile-save-error__cta,
+.resume-save-error__cta {
+  margin-left: 4px;
+  font-weight: 600;
+  text-decoration: underline;
+  color: inherit;
+}
+
+.profile-save-error__cta:hover,
+.resume-save-error__cta:hover {
+  color: white;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Print stylesheet — Sprint 3.4.1 "Download PDF"
+   --------------------------------------------------------------------------
+   The Download button calls window.print(); the user picks "Save as PDF" in
+   the OS print dialog. We hide all UI chrome except the .resume-printable
+   subtree, force a clean white page background, and set US-Letter margins.
+   Output is text-selectable (ATS-friendly) because we let the browser print
+   the actual DOM rather than rasterizing it via html2canvas.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+@media print {
+  /* Hide every element by default. We use visibility (not display) so the
+     layout still computes — combined with position:absolute on the printable,
+     this keeps the resume at the top of the page without flow shifts. */
+  body * {
+    visibility: hidden;
+  }
+
+  .resume-printable,
+  .resume-printable * {
+    visibility: visible;
+  }
+
+  /* Lift the printable to the top-left of the page, full-width, with a
+     white background so the dark site theme doesn't bleed through. */
+  .resume-printable {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    background: white !important;
+    color: black !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+  }
+
+  /* The .preview-body wrapper carries dark-theme overrides + a corner star
+     glyph (::before). Strip those for print. */
+  .resume-printable .preview-body {
+    background: white !important;
+    border: none !important;
+    padding: 0 !important;
+  }
+  .resume-printable .preview-body::before,
+  .resume-printable .resume-doc::before {
+    content: none !important;
+  }
+  .resume-printable .resume-doc {
+    background: white !important;
+    color: #0d0d0d !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+  }
+
+  /* Hide the starfield canvas, top nav, and all scene siblings. */
+  #starfield,
+  .page-shell > nav,
+  .scene-header,
+  .preview-header,
+  .final-actions,
+  .tips-footer,
+  .back-btn {
+    display: none !important;
+  }
+
+  /* US-Letter paper, 0.5-inch margins all round. */
+  @page {
+    size: letter;
+    margin: 0.5in;
+  }
+
+  /* Avoid awkward page breaks inside resume entries. */
+  .resume-printable .res-entry,
+  .resume-printable .res-edu-entry,
+  .resume-printable .res-section {
+    break-inside: avoid;
+  }
 }

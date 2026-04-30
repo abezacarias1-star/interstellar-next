@@ -1,21 +1,30 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 
 import ProfileHeader from "@/components/profile/ProfileHeader";
 import ProjectGallery from "@/components/profile/ProjectGallery";
+import SkillGapPanel from "@/components/profile/SkillGapPanel";
 import SkillsHeatmap from "@/components/profile/SkillsHeatmap";
+import type { ErrorCode } from "@/lib/errors";
 import {
-  DEFAULT_PROJECTS,
+  emptyPortfolioProject,
   type Profile,
   type ProfileDb,
+  type Project,
 } from "@/lib/profile";
+import type { SavedSkillGapAnalysis } from "@/lib/skill-gap";
 import { initStarfield } from "@/lib/starfield";
-import { uploadProfileImage } from "@/lib/storage";
+import { uploadProfileImage, uploadProjectCover } from "@/lib/storage";
 
 import { updateProfileAction } from "./actions";
 
 type Tab = "projects" | "about";
+
+interface SaveError {
+  message: string;
+  code: ErrorCode;
+}
 
 export interface ResumeSync {
   name: string;
@@ -26,29 +35,49 @@ export interface ResumeSync {
 interface ProfileClientProps {
   initialProfile: ProfileDb;
   resumeSync: ResumeSync | null;
+  initialSkillGap: SavedSkillGapAnalysis | null;
+  skillGapStale: boolean;
 }
 
-function dbToProfile(db: ProfileDb): Profile {
-  return {
-    ...db,
-    projects: DEFAULT_PROJECTS,
-  };
+/**
+ * Smooth-scroll the page so the field with the given id is in the viewport
+ * and (when it's a contentEditable text node) place the cursor inside it.
+ * No-op if the element isn't in the DOM, so safe to call from useEffect
+ * during transitional renders.
+ */
+function scrollAndFocusField(id: string): void {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.scrollIntoView({ behavior: "smooth", block: "center" });
+  if (el instanceof HTMLElement && el.isContentEditable) {
+    // `preventScroll` because we already scrolled — focus()'s default would
+    // re-scroll with a different (jumpy) animation.
+    el.focus({ preventScroll: true });
+  }
 }
 
 export default function ProfileClient({
   initialProfile,
   resumeSync,
+  initialSkillGap,
+  skillGapStale,
 }: ProfileClientProps) {
-  const [profile, setProfile] = useState<Profile>(() => dbToProfile(initialProfile));
+  // ProfileDb === Profile after Sprint 3.4.5 — no shape conversion needed.
+  const [profile, setProfile] = useState<Profile>(initialProfile);
   const [isEditing, setIsEditing] = useState(false);
   const [tab, setTab] = useState<Tab>("projects");
-  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<SaveError | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isSaving, startSaving] = useTransition();
   const [isUploadingAvatar, startAvatarUpload] = useTransition();
   const [isUploadingBanner, startBannerUpload] = useTransition();
 
   const cleanupRef = useRef<(() => void) | null>(null);
+  // When a strength-step is clicked we may need to switch into edit mode
+  // first; React's commit phase happens before we can scroll/focus the
+  // matching field, so we stash the target id here and let a useEffect
+  // pick it up once `isEditing` flips to true.
+  const pendingScrollIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     cleanupRef.current = initStarfield();
@@ -57,6 +86,16 @@ export default function ProfileClient({
       cleanupRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    if (!isEditing) return;
+    const targetId = pendingScrollIdRef.current;
+    if (!targetId) return;
+    pendingScrollIdRef.current = null;
+    // requestAnimationFrame: wait for the contentEditable attribute to
+    // actually flip on the relevant DOM nodes before we focus them.
+    requestAnimationFrame(() => scrollAndFocusField(targetId));
+  }, [isEditing]);
 
   const updateField = <K extends keyof Profile>(key: K, value: Profile[K]) => {
     setProfile((prev) => ({ ...prev, [key]: value }));
@@ -86,6 +125,44 @@ export default function ProfileClient({
     });
   };
 
+  // Strength-step → editable DOM id. Each step pill in the strength meter
+  // jumps the user to the field they need to fill in. Skills doesn't have
+  // an inline-editable target — scrolling to the heatmap is enough so the
+  // user knows where to go. The `projects` entry isn't a strength step;
+  // it's used by the "Manage Projects" button to share the same enter-edit
+  // -mode-and-scroll machinery.
+  const STEP_TARGETS: Record<string, string> = {
+    name: "profileName",
+    bio: "profileBio",
+    status: "profileStatusText",
+    tagline: "profileTagline",
+    certs: "statCerts",
+    skills: "technicalSkills",
+    projects: "profileProjectsGrid",
+  };
+
+  const handleJumpToStep = useCallback(
+    (stepId: string) => {
+      const targetId = STEP_TARGETS[stepId] ?? null;
+      pendingScrollIdRef.current = targetId;
+      if (isEditing) {
+        // Already in edit mode — re-render isn't pending, scroll directly.
+        if (targetId) {
+          requestAnimationFrame(() => scrollAndFocusField(targetId));
+        }
+        pendingScrollIdRef.current = null;
+        return;
+      }
+      setSaveError(null);
+      setIsEditing(true);
+      // useEffect on isEditing will pick up the pending target.
+    },
+    // STEP_TARGETS is a stable inline literal — eslint flags it but the
+    // identity isn't observed beyond this render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isEditing],
+  );
+
   const handleEditToggle = () => {
     if (!isEditing) {
       setSaveError(null);
@@ -107,16 +184,73 @@ export default function ProfileClient({
     if (profile.bannerSrc !== null) formData.set("bannerSrc", profile.bannerSrc);
     formData.set("technicalSkills", JSON.stringify(profile.technicalSkills));
     formData.set("softSkills", JSON.stringify(profile.softSkills));
+    formData.set("projects", JSON.stringify(profile.projects));
 
     startSaving(async () => {
       const result = await updateProfileAction(formData);
       if ("error" in result) {
-        setSaveError(result.error);
+        setSaveError({ message: result.error, code: result.code });
         return;
       }
       setSaveError(null);
       setIsEditing(false);
     });
+  };
+
+  // ── Featured Projects handlers (Sprint 3.4.5) ──────────────────────────
+  // All four mutations operate on `profile.projects` and live here so the
+  // single setProfile state stays the source of truth — ProjectGallery is
+  // a controlled component that calls back into these.
+  const handleProjectChange = useCallback(
+    (id: string, patch: Partial<Project>) => {
+      setProfile((prev) => ({
+        ...prev,
+        projects: prev.projects.map((p) =>
+          p.id === id ? { ...p, ...patch } : p,
+        ),
+      }));
+    },
+    [],
+  );
+
+  const handleAddProject = useCallback(() => {
+    const fresh = emptyPortfolioProject();
+    setProfile((prev) => ({ ...prev, projects: [...prev.projects, fresh] }));
+    return fresh.id;
+  }, []);
+
+  const handleDeleteProject = useCallback((id: string) => {
+    setProfile((prev) => ({
+      ...prev,
+      projects: prev.projects.filter((p) => p.id !== id),
+    }));
+  }, []);
+
+  const handleProjectCoverUpload = useCallback(
+    async (id: string, file: File) => {
+      setUploadError(null);
+      try {
+        const url = await uploadProjectCover(file, id);
+        handleProjectChange(id, { imageSrc: url });
+      } catch (err) {
+        setUploadError(err instanceof Error ? err.message : "Upload failed.");
+      }
+    },
+    [handleProjectChange],
+  );
+
+  // Toggle: in edit mode, the button reads "Done" and should commit + exit
+  // (same flow as the header's "Save Changes" button). Out of edit mode, it
+  // reads "Manage Projects" and enters edit mode + scrolls to the grid.
+  // Routing both paths through a single state variable (`isEditing`)
+  // prevents the manage-UI affordances from drifting out of sync with
+  // whether contentEditable is actually live on the fields.
+  const handleManageProjects = () => {
+    if (isEditing) {
+      handleEditToggle();
+    } else {
+      handleJumpToStep("projects");
+    }
   };
 
   return (
@@ -132,11 +266,20 @@ export default function ProfileClient({
             onFieldChange={updateField}
             onAvatarSelect={handleAvatarSelect}
             onBannerSelect={handleBannerSelect}
+            onJumpToStep={handleJumpToStep}
           />
 
           {saveError ? (
             <div className="profile-save-error" role="alert">
-              <i className="fas fa-exclamation-triangle" /> {saveError}
+              <i className="fas fa-exclamation-triangle" /> {saveError.message}
+              {saveError.code === "unauthenticated" ? (
+                <>
+                  {" "}
+                  <a href="/signin" className="profile-save-error__cta">
+                    Sign in
+                  </a>
+                </>
+              ) : null}
             </div>
           ) : null}
 
@@ -182,37 +325,20 @@ export default function ProfileClient({
             id="tabProjects"
             style={tab === "projects" ? undefined : { display: "none" }}
           >
-            <ProjectGallery projects={profile.projects} />
+            <ProjectGallery
+              projects={profile.projects}
+              isEditing={isEditing}
+              onProjectChange={handleProjectChange}
+              onAddProject={handleAddProject}
+              onDeleteProject={handleDeleteProject}
+              onCoverUpload={handleProjectCoverUpload}
+              onManageClick={handleManageProjects}
+            />
 
-            {/* Skill Gap Analysis: visual shell only — Stella AI deferred */}
-            <div className="skill-gap-section content-panel" id="skillGapSection">
-              <div className="sg-header">
-                <div className="sg-header-icon">
-                  <i className="fas fa-map-marked-alt" />
-                </div>
-                <div className="sg-header-text">
-                  <h2>Summer 2026 Career Roadmap</h2>
-                  <p>
-                    Paste a job description and Stella maps your profile against
-                    the role in seconds.
-                  </p>
-                </div>
-                <div className="sg-header-actions">
-                  <button
-                    type="button"
-                    className="btn-primary sg-trigger-btn"
-                    id="sgTriggerBtn"
-                    disabled
-                  >
-                    <i className="fas fa-search-plus" /> Analyze Internship
-                  </button>
-                  <div className="sg-api-warning" id="sgApiWarning">
-                    <i className="fas fa-key" /> Add an API key in the{" "}
-                    <a href="/resume">Resume Builder</a> first.
-                  </div>
-                </div>
-              </div>
-            </div>
+            <SkillGapPanel
+              initialAnalysis={initialSkillGap}
+              isStale={skillGapStale}
+            />
           </div>
 
           <div
@@ -364,10 +490,6 @@ export default function ProfileClient({
               >
                 <i className="fas fa-play" /> Start Mock Interview
               </button>
-              <div className="im-api-warning" id="imApiWarning">
-                <i className="fas fa-key" /> An OpenAI API key is required. Add
-                one in the <a href="/resume">Resume Builder</a>.
-              </div>
             </div>
           </section>
         </main>
@@ -387,7 +509,36 @@ export function ProfileLoadingFallback() {
             aria-busy="true"
             aria-live="polite"
           >
-            <i className="fas fa-circle-notch fa-spin" /> Loading your profile…
+            <span className="sr-only">Loading your profile…</span>
+            <div className="is-skeleton is-skeleton-block profile-loading-skeleton__banner" />
+            <div className="profile-loading-skeleton__header">
+              <div className="is-skeleton is-skeleton-circle profile-loading-skeleton__avatar" />
+              <div className="profile-loading-skeleton__head-text">
+                <div
+                  className="is-skeleton is-skeleton-line is-skeleton-line--lg"
+                  style={{ width: "60%" }}
+                />
+                <div
+                  className="is-skeleton is-skeleton-line"
+                  style={{ width: "40%" }}
+                />
+                <div
+                  className="is-skeleton is-skeleton-line"
+                  style={{ width: "30%" }}
+                />
+              </div>
+            </div>
+            <div className="profile-loading-skeleton__stats">
+              <div className="is-skeleton is-skeleton-block profile-loading-skeleton__stat" />
+              <div className="is-skeleton is-skeleton-block profile-loading-skeleton__stat" />
+              <div className="is-skeleton is-skeleton-block profile-loading-skeleton__stat" />
+              <div className="is-skeleton is-skeleton-block profile-loading-skeleton__stat" />
+            </div>
+            <div className="profile-loading-skeleton__tabs">
+              <div className="is-skeleton is-skeleton-pill profile-loading-skeleton__tab" />
+              <div className="is-skeleton is-skeleton-pill profile-loading-skeleton__tab" />
+            </div>
+            <div className="is-skeleton is-skeleton-block profile-loading-skeleton__panel" />
           </div>
         </main>
       </div>

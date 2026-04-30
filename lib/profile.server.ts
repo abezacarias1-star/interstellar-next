@@ -1,6 +1,6 @@
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
-import type { ProfileDb, Skill } from "@/lib/profile";
+import type { Project, ProfileDb, Skill } from "@/lib/profile";
 
 // ────────────────────────────────────────────────────────────────────────────
 // Supabase data layer for profiles.
@@ -27,10 +27,55 @@ type ProfileRow = {
   banner_src: string | null;
   technical_skills: unknown;
   soft_skills: unknown;
+  projects: unknown;
 };
 
 const PROFILE_COLUMNS =
-  "id, name, tagline, university, status_text, gpa, major, years_exp, certs, bio, avatar_src, banner_src, technical_skills, soft_skills";
+  "id, name, tagline, university, status_text, gpa, major, years_exp, certs, bio, avatar_src, banner_src, technical_skills, soft_skills, projects";
+
+/** Defensive coercion for the jsonb `projects` column. We control writes but
+ *  the column is jsonb (no shape enforcement at the DB layer), so any
+ *  malformed entry — null, missing fields, wrong types — is filtered out
+ *  rather than blowing up the whole profile load. */
+function coerceProjects(raw: unknown): Project[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((entry): Project[] => {
+    if (!entry || typeof entry !== "object") return [];
+    const v = entry as Record<string, unknown>;
+    const id = typeof v.id === "string" && v.id ? v.id : null;
+    if (!id) return [];
+    return [
+      {
+        id,
+        title: typeof v.title === "string" ? v.title : "",
+        description: typeof v.description === "string" ? v.description : "",
+        url: typeof v.url === "string" ? v.url : "",
+        date: typeof v.date === "string" ? v.date : "",
+        imageSrc:
+          typeof v.imageSrc === "string"
+            ? v.imageSrc
+            : v.imageSrc === null
+              ? null
+              : null,
+        iconClass:
+          typeof v.iconClass === "string" && v.iconClass
+            ? v.iconClass
+            : "fas fa-project-diagram",
+        gradientFrom:
+          typeof v.gradientFrom === "string" && v.gradientFrom
+            ? v.gradientFrom
+            : "#0d2137",
+        gradientTo:
+          typeof v.gradientTo === "string" && v.gradientTo
+            ? v.gradientTo
+            : "#01404d",
+        tags: Array.isArray(v.tags)
+          ? v.tags.filter((t): t is string => typeof t === "string")
+          : [],
+      },
+    ];
+  });
+}
 
 function rowToProfile(row: ProfileRow): ProfileDb {
   return {
@@ -49,6 +94,7 @@ function rowToProfile(row: ProfileRow): ProfileDb {
       ? (row.technical_skills as Skill[])
       : [],
     softSkills: Array.isArray(row.soft_skills) ? (row.soft_skills as Skill[]) : [],
+    projects: coerceProjects(row.projects),
   };
 }
 
@@ -68,6 +114,7 @@ function partialToRow(partial: Partial<ProfileDb>): Record<string, unknown> {
   if (partial.technicalSkills !== undefined)
     row.technical_skills = partial.technicalSkills;
   if (partial.softSkills !== undefined) row.soft_skills = partial.softSkills;
+  if (partial.projects !== undefined) row.projects = partial.projects;
   return row;
 }
 

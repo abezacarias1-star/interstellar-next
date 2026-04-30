@@ -11,6 +11,8 @@ import {
 
 import { resetStellaConversationAction } from "@/app/(app)/resume/stella-actions";
 import LivePreview from "@/components/resume/LivePreview";
+import Button from "@/components/ui/Button";
+import { useStreamingText } from "@/hooks/useStreamingText";
 import type { ResumeData } from "@/lib/resume";
 import {
   STELLA_MESSAGE_CAP,
@@ -55,24 +57,59 @@ export default function StellaChat({
   const [error, setError] = useState<string | null>(null);
   const [isResetting, startReset] = useTransition();
 
-  const abortRef = useRef<AbortController | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  // Monotonic counter for optimistic message keys. Date.now() at submit
+  // time can collide on rapid resubmits (sub-ms latency on key handlers),
+  // which produces React duplicate-key warnings.
+  const tmpIdCounterRef = useRef(0);
+  const { start: startStream, abort: abortStream } = useStreamingText();
 
   // Internal-only auto-scroll. Crucial: NEVER call scrollIntoView here —
-  // that walks up the DOM and scrolls page-level ancestors too, which is
-  // what was yanking the entire chat module (and the input row with it)
-  // when a new message arrived. Setting scrollTop on the chat's own
-  // container keeps every other scrollable region untouched.
+  // that walks up the DOM and scrolls page-level ancestors too, which
+  // would yank the entire chat module (input row included) up when a new
+  // message arrived. Setting scrollTop on the chat's own container keeps
+  // every other scrollable region untouched.
   useEffect(() => {
     const el = scrollContainerRef.current;
     if (!el) return;
     el.scrollTop = el.scrollHeight;
   }, [messages]);
 
-  // Cancel in-flight stream on unmount so navigating away doesn't leak.
-  useEffect(() => {
-    return () => abortRef.current?.abort();
-  }, []);
+  // Shared streaming helper used by both initial submit and retry.
+  // Appends an empty assistant placeholder, streams into it, and on error
+  // removes the placeholder so the user can re-submit cleanly. The user
+  // message stays in place either way — we never roll that back.
+  const runStream = useCallback(
+    async (text: string) => {
+      setError(null);
+      const turn = ++tmpIdCounterRef.current;
+      const assistantId = `tmp-asst-${turn}`;
+      setMessages((prev) => [
+        ...prev,
+        { id: assistantId, role: "assistant", content: "" },
+      ]);
+      setIsStreaming(true);
+
+      await startStream({
+        url: "/api/stella/chat",
+        body: { text },
+        onToken: (acc) => {
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === assistantId ? { ...m, content: acc } : m,
+            ),
+          );
+        },
+        onError: (message) => {
+          setError(message);
+          setMessages((prev) => prev.filter((m) => m.id !== assistantId));
+        },
+      });
+
+      setIsStreaming(false);
+    },
+    [startStream],
+  );
 
   const handleSubmit = useCallback(
     async (event: FormEvent<HTMLFormElement>) => {
@@ -80,72 +117,43 @@ export default function StellaChat({
       const text = input.trim();
       if (!text || isStreaming) return;
 
-      setError(null);
       setInput("");
 
-      // Optimistically append user turn + an empty assistant placeholder.
-      const userId = `tmp-user-${Date.now()}`;
-      const assistantId = `tmp-asst-${Date.now()}`;
+      // Optimistically append the user turn before streaming.
+      const turn = ++tmpIdCounterRef.current;
       setMessages((prev) => [
         ...prev,
-        { id: userId, role: "user", content: text },
-        { id: assistantId, role: "assistant", content: "" },
+        { id: `tmp-user-${turn}`, role: "user", content: text },
       ]);
-      setIsStreaming(true);
 
-      const controller = new AbortController();
-      abortRef.current = controller;
-
-      try {
-        const response = await fetch("/api/stella/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text }),
-          signal: controller.signal,
-        });
-
-        if (!response.ok || !response.body) {
-          let serverMessage = `HTTP ${response.status}`;
-          try {
-            const j = (await response.json()) as { error?: string };
-            if (j?.error) serverMessage = j.error;
-          } catch {
-            /* response wasn't JSON */
-          }
-          throw new Error(serverMessage);
-        }
-
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder("utf-8");
-        let acc = "";
-
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          acc += decoder.decode(value, { stream: true });
-          setMessages((prev) =>
-            prev.map((m) =>
-              m.id === assistantId ? { ...m, content: acc } : m,
-            ),
-          );
-        }
-      } catch (err) {
-        if (controller.signal.aborted) return;
-        const message =
-          err instanceof Error ? err.message : "Stella couldn't reach the model.";
-        setError(message);
-        setMessages((prev) => prev.filter((m) => m.id !== assistantId));
-      } finally {
-        if (abortRef.current === controller) abortRef.current = null;
-        setIsStreaming(false);
-      }
+      await runStream(text);
     },
-    [input, isStreaming],
+    [input, isStreaming, runStream],
   );
+
+  const handleRetry = useCallback(async () => {
+    if (isStreaming || isResetting) return;
+    // Find the most recent user message and re-stream it. The previous
+    // failed assistant bubble has already been removed by runStream's
+    // onError, so we just append a fresh placeholder and try again.
+    let lastUserText: string | null = null;
+    for (let i = messages.length - 1; i >= 0; i--) {
+      const m = messages[i];
+      if (m && m.role === "user") {
+        lastUserText = m.content;
+        break;
+      }
+    }
+    if (!lastUserText) {
+      setError(null);
+      return;
+    }
+    await runStream(lastUserText);
+  }, [messages, isStreaming, isResetting, runStream]);
 
   const handleReset = useCallback(() => {
     if (isStreaming || isResetting) return;
-    abortRef.current?.abort();
+    abortStream();
     startReset(async () => {
       const result = await resetStellaConversationAction();
       if ("error" in result) {
@@ -155,7 +163,7 @@ export default function StellaChat({
       setError(null);
       setMessages([]);
     });
-  }, [isStreaming, isResetting]);
+  }, [isStreaming, isResetting, abortStream]);
 
   const remaining = Math.max(0, STELLA_MESSAGE_CAP - messages.length);
   const atCap = remaining === 0;
@@ -213,13 +221,28 @@ export default function StellaChat({
         {error ? (
           <div
             className="
-              mx-4 mb-2 rounded-lg border border-red-400/30
-              bg-red-500/10 px-4 py-2 text-sm text-red-200
+              mx-4 mb-2 flex flex-wrap items-center gap-3
+              rounded-lg border border-red-400/30 bg-red-500/10
+              px-4 py-2 text-sm text-red-200
             "
             role="alert"
           >
-            <i className="fas fa-exclamation-triangle mr-2" />
-            {error}
+            <span className="flex items-center gap-2">
+              <i className="fas fa-exclamation-triangle" aria-hidden="true" />
+              {error}
+            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleRetry}
+              disabled={isStreaming || isResetting}
+              isLoading={isStreaming}
+              loadingText="Retrying…"
+              leftIcon={<i className="fas fa-rotate-right" />}
+              className="ml-auto text-red-100 enabled:hover:bg-red-500/15 enabled:hover:text-white"
+            >
+              Try Again
+            </Button>
           </div>
         ) : null}
 

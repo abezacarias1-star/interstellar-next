@@ -37,10 +37,32 @@ export interface Profile {
   projects: Project[];
 }
 
-// DB-backed slice of Profile — everything except `projects`. The DB has no
-// `projects` column on `profiles`; portfolio projects are managed
-// client-side for now (see `Project` / `DEFAULT_PROJECTS`).
-export type ProfileDb = Omit<Profile, "projects">;
+// DB-backed slice of Profile — every field is now persisted. Sprint 3.4.5
+// added the `projects jsonb` column so portfolio projects round-trip through
+// Supabase like skills do. The alias is kept for API clarity (callers that
+// receive DB rows ask for `ProfileDb`, callers that want a runtime profile
+// ask for `Profile`).
+export type ProfileDb = Profile;
+
+/** Build an empty portfolio Project with a fresh id. Used when the user
+ *  clicks "Add Project" so the new entry is type-stable from creation. */
+export function emptyPortfolioProject(): Project {
+  return {
+    id:
+      typeof crypto !== "undefined" && "randomUUID" in crypto
+        ? crypto.randomUUID()
+        : `proj_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+    title: "",
+    tags: [],
+    description: "",
+    url: "",
+    date: "",
+    imageSrc: null,
+    iconClass: "fas fa-project-diagram",
+    gradientFrom: "#0d2137",
+    gradientTo: "#01404d",
+  };
+}
 
 export const DEFAULT_PROJECTS: Project[] = [
   {

@@ -53,11 +53,57 @@ describe('ProfileHeader — render', () => {
 
     expect(screen.getByRole('heading', { name: 'Test User' })).toBeInTheDocument()
     expect(screen.getByText('My tagline')).toBeInTheDocument()
-    expect(screen.getByText(/CSUP/)).toBeInTheDocument()
+    // University now appears in multiple places (the dedicated header line
+    // plus stat-tile expanded detail strings), so query the canonical
+    // element by id rather than a broad regex over the whole document.
+    expect(document.getElementById('profileUniversity')).toHaveTextContent(/CSUP/)
     expect(screen.getByText('3.9')).toBeInTheDocument()
     expect(screen.getByText('CM')).toBeInTheDocument()
     expect(screen.getByText('4 yrs')).toBeInTheDocument()
     expect(screen.getByText('PMP')).toBeInTheDocument()
+  })
+})
+
+describe('ProfileHeader — stat tile expansion', () => {
+  it('expanded-tile state defaults to none — clicking the GPA tile expands it', async () => {
+    const user = userEvent.setup()
+    setup({
+      profile: { gpa: '3.9', university: 'CSUP', major: 'CM' },
+    })
+
+    const gpaCard = document.getElementById('statCardGPA')!
+    expect(gpaCard.getAttribute('data-expanded')).toBeNull()
+    expect(gpaCard.getAttribute('aria-expanded')).toBe('false')
+
+    await user.click(gpaCard)
+    expect(gpaCard.getAttribute('data-expanded')).toBe('true')
+    expect(gpaCard.getAttribute('aria-expanded')).toBe('true')
+  })
+
+  it('clicking a second tile collapses the first and opens the second', async () => {
+    const user = userEvent.setup()
+    setup({ profile: { gpa: '3.9', major: 'CM', university: 'CSUP' } })
+
+    const gpaCard = document.getElementById('statCardGPA')!
+    const majorCard = document.getElementById('statCardMajor')!
+
+    await user.click(gpaCard)
+    expect(gpaCard.getAttribute('data-expanded')).toBe('true')
+
+    await user.click(majorCard)
+    expect(gpaCard.getAttribute('data-expanded')).toBeNull()
+    expect(majorCard.getAttribute('data-expanded')).toBe('true')
+  })
+
+  it('does not toggle expansion while in edit mode (clicks land in the editable value)', async () => {
+    const user = userEvent.setup()
+    setup({ isEditing: true, profile: { gpa: '3.9' } })
+
+    const gpaCard = document.getElementById('statCardGPA')!
+    // In edit mode the card is no longer keyboard-focusable as a button.
+    expect(gpaCard.getAttribute('role')).toBeNull()
+    await user.click(gpaCard)
+    expect(gpaCard.getAttribute('data-expanded')).toBeNull()
   })
 })
 

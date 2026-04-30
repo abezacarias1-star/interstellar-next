@@ -1,8 +1,18 @@
-import type { ResumeData, ResumeExperience } from "@/lib/resume";
+import { Fragment, type ReactNode } from "react";
+
+import type {
+  ResumeData,
+  ResumeExperience,
+  ResumeTemplate,
+} from "@/lib/resume";
 
 interface LivePreviewProps {
   data: ResumeData;
   emptyVariant?: "form" | "chat";
+  /** Visual template variant. Defaults to "classic" so existing call sites
+   *  (form scene, chat scene) keep their current look. The final scene
+   *  passes the user's selected template. */
+  template?: ResumeTemplate;
 }
 
 function formatExperienceTitle(exp: ResumeExperience): string {
@@ -15,6 +25,7 @@ function formatExperienceTitle(exp: ResumeExperience): string {
 export default function LivePreview({
   data,
   emptyVariant = "form",
+  template = "classic",
 }: LivePreviewProps) {
   if (!data.fullName.trim()) {
     return (
@@ -50,104 +61,135 @@ export default function LivePreview({
     (p) => p.name.trim() || p.description.trim(),
   );
 
-  return (
-    <div className="resume-doc">
+  // ── Sections built once, ordered per template below ──────────────────────
+  const headerNode: ReactNode =
+    template === "modern" ? (
+      <div className="res-modern-header">
+        <h1 className="res-name">{data.fullName}</h1>
+        {contact.length ? (
+          <p className="res-contact">{contact.join("  |  ")}</p>
+        ) : null}
+      </div>
+    ) : (
       <div className="res-header">
         <h1 className="res-name">{data.fullName}</h1>
         {contact.length ? (
           <p className="res-contact">{contact.join("  |  ")}</p>
         ) : null}
       </div>
+    );
 
-      {data.summary ? <p className="res-summary">{data.summary}</p> : null}
+  const summaryNode: ReactNode = data.summary ? (
+    <p
+      className={
+        template === "modern" ? "res-summary res-summary--modern" : "res-summary"
+      }
+    >
+      {data.summary}
+    </p>
+  ) : null;
 
-      {data.school ? (
-        <div className="res-section">
-          <h2>Education</h2>
-          <hr />
-          <div className="res-edu-entry">
-            <div className="res-entry-header">
-              <strong>{data.school}</strong>
-              {data.gradDate ? <span>{data.gradDate}</span> : null}
-            </div>
-            {data.degree ? (
-              <em>
-                {data.degree}
-                {data.gpa ? ` | GPA: ${data.gpa}` : ""}
-              </em>
-            ) : null}
-            {data.coursework ? (
-              <p className="res-detail">
-                Relevant Coursework: {data.coursework}
-              </p>
-            ) : null}
-            {data.highSchool ? (
-              <div className="res-entry-header">
-                <strong>{data.highSchool}</strong>
-                {data.hsGradYear ? <span>{data.hsGradYear}</span> : null}
-              </div>
-            ) : null}
+  const educationNode: ReactNode = data.school ? (
+    <div className="res-section" key="education">
+      <h2>Education</h2>
+      <hr />
+      <div className="res-edu-entry">
+        <div className="res-entry-header">
+          <strong>{data.school}</strong>
+          {data.gradDate ? <span>{data.gradDate}</span> : null}
+        </div>
+        {data.degree ? (
+          <em>
+            {data.degree}
+            {data.gpa ? ` | GPA: ${data.gpa}` : ""}
+          </em>
+        ) : null}
+        {data.coursework ? (
+          <p className="res-detail">Relevant Coursework: {data.coursework}</p>
+        ) : null}
+        {data.highSchool ? (
+          <div className="res-entry-header">
+            <strong>{data.highSchool}</strong>
+            {data.hsGradYear ? <span>{data.hsGradYear}</span> : null}
           </div>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
+    </div>
+  ) : null;
 
-      {data.certifications ? (
-        <div className="res-section">
-          <h2>Certifications</h2>
-          <hr />
-          <p>{data.certifications}</p>
-        </div>
-      ) : null}
+  const certificationsNode: ReactNode = data.certifications ? (
+    <div className="res-section" key="certifications">
+      <h2>Certifications</h2>
+      <hr />
+      <p>{data.certifications}</p>
+    </div>
+  ) : null;
 
-      {validExperience.length ? (
-        <div className="res-section">
-          <h2>Experience</h2>
-          <hr />
-          {validExperience.map((exp, i) => (
-            <div className="res-entry" key={i}>
-              <div className="res-entry-header">
-                <strong>{formatExperienceTitle(exp)}</strong>
-                {exp.dates ? <span>{exp.dates}</span> : null}
-              </div>
-              {exp.bullets.some((b) => b.trim()) ? (
-                <ul className="res-bullets">
-                  {exp.bullets
-                    .filter((b) => b.trim())
-                    .map((b, j) => (
-                      <li key={j}>{b}</li>
-                    ))}
-                </ul>
-              ) : null}
-            </div>
-          ))}
+  const experienceNode: ReactNode = validExperience.length ? (
+    <div className="res-section" key="experience">
+      <h2>Experience</h2>
+      <hr />
+      {validExperience.map((exp, i) => (
+        <div className="res-entry" key={i}>
+          <div className="res-entry-header">
+            <strong>{formatExperienceTitle(exp)}</strong>
+            {exp.dates ? <span>{exp.dates}</span> : null}
+          </div>
+          {exp.bullets.some((b) => b.trim()) ? (
+            <ul className="res-bullets">
+              {exp.bullets
+                .filter((b) => b.trim())
+                .map((b, j) => (
+                  <li key={j}>{b}</li>
+                ))}
+            </ul>
+          ) : null}
         </div>
-      ) : null}
+      ))}
+    </div>
+  ) : null;
 
-      {data.skills.length ? (
-        <div className="res-section">
-          <h2>Skills</h2>
-          <hr />
-          <p>{data.skills.join(", ")}</p>
-        </div>
-      ) : null}
+  const skillsNode: ReactNode = data.skills.length ? (
+    <div className="res-section" key="skills">
+      <h2>Skills</h2>
+      <hr />
+      <p>{data.skills.join(", ")}</p>
+    </div>
+  ) : null;
 
-      {validProjects.length ? (
-        <div className="res-section">
-          <h2>Projects &amp; Activities</h2>
-          <hr />
-          {validProjects.map((p, i) => (
-            <div className="res-entry" key={i}>
-              <div className="res-entry-header">
-                <strong>{p.name}</strong>
-                {p.dates ? <span>{p.dates}</span> : null}
-              </div>
-              {p.description ? (
-                <p className="res-detail">{p.description}</p>
-              ) : null}
-            </div>
-          ))}
+  const projectsNode: ReactNode = validProjects.length ? (
+    <div className="res-section" key="projects">
+      <h2>Projects &amp; Activities</h2>
+      <hr />
+      {validProjects.map((p, i) => (
+        <div className="res-entry" key={i}>
+          <div className="res-entry-header">
+            <strong>{p.name}</strong>
+            {p.dates ? <span>{p.dates}</span> : null}
+          </div>
+          {p.description ? (
+            <p className="res-detail">{p.description}</p>
+          ) : null}
         </div>
-      ) : null}
+      ))}
+    </div>
+  ) : null;
+
+  // Project-Focused template elevates Projects above Experience and Skills
+  // above Education to put portfolio work front-and-center. Classic & Modern
+  // share the standard education-first ordering.
+  const sectionOrder: ReactNode[] =
+    template === "project"
+      ? [projectsNode, skillsNode, educationNode, certificationsNode, experienceNode]
+      : [educationNode, certificationsNode, experienceNode, skillsNode, projectsNode];
+
+  return (
+    <div className={`resume-doc resume-doc--${template}`} data-template={template}>
+      {headerNode}
+      {summaryNode}
+      {sectionOrder.map((node, i) => (
+        <Fragment key={i}>{node}</Fragment>
+      ))}
     </div>
   );
 }

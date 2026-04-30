@@ -270,52 +270,55 @@ export async function mergeStellaResumeData(
     touched = true;
   }
 
+  // The legacy code re-fetched `getResume` (3 round-trips per call) once
+  // for each of skills/experience/projects. We hoist a single fetch when
+  // any of those branches needs it. `getResume` already parallelizes its
+  // internal queries via Promise.all, so this drops worst-case from 9
+  // round-trips to 3.
+  const needsExisting = Boolean(
+    partial.skills?.length ||
+      partial.experience?.length ||
+      partial.projects?.length,
+  );
+  const existing = needsExisting ? await getResume(userId) : null;
+
   // skills: pull existing, union with incoming (case-insensitive).
-  if (partial.skills?.length) {
-    const existing = await getResume(userId);
-    if (existing) {
-      const existingSet = new Set(existing.skills.map((s) => s.toLowerCase()));
-      const additions = partial.skills.filter(
-        (s) => !existingSet.has(s.toLowerCase()),
-      );
-      if (additions.length) {
-        await updateResume(userId, {
-          skills: [...existing.skills, ...additions],
-        });
-        touched = true;
-      }
+  if (partial.skills?.length && existing) {
+    const existingSet = new Set(existing.skills.map((s) => s.toLowerCase()));
+    const additions = partial.skills.filter(
+      (s) => !existingSet.has(s.toLowerCase()),
+    );
+    if (additions.length) {
+      await updateResume(userId, {
+        skills: [...existing.skills, ...additions],
+      });
+      touched = true;
     }
   }
 
   // experience: append-or-replace by title|company signature.
-  if (partial.experience?.length) {
-    const existing = await getResume(userId);
-    if (existing) {
-      const merged = mergeBySig(
-        existing.experience,
-        partial.experience,
-        experienceSig,
-      );
-      if (merged.changed) {
-        await upsertExperience(userId, merged.list);
-        touched = true;
-      }
+  if (partial.experience?.length && existing) {
+    const merged = mergeBySig(
+      existing.experience,
+      partial.experience,
+      experienceSig,
+    );
+    if (merged.changed) {
+      await upsertExperience(userId, merged.list);
+      touched = true;
     }
   }
 
   // projects: append-or-replace by name signature.
-  if (partial.projects?.length) {
-    const existing = await getResume(userId);
-    if (existing) {
-      const merged = mergeBySig(
-        existing.projects,
-        partial.projects,
-        projectSig,
-      );
-      if (merged.changed) {
-        await upsertProjects(userId, merged.list);
-        touched = true;
-      }
+  if (partial.projects?.length && existing) {
+    const merged = mergeBySig(
+      existing.projects,
+      partial.projects,
+      projectSig,
+    );
+    if (merged.changed) {
+      await upsertProjects(userId, merged.list);
+      touched = true;
     }
   }
 

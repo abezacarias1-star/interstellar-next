@@ -1,11 +1,24 @@
 "use client";
 
+import { useState } from "react";
+
+import StarBubble from "@/components/resume/StarBubble";
 import {
   emptyExperience,
   emptyProject,
   normalizeSkillsInput,
   type ResumeData,
 } from "@/lib/resume";
+
+// Identifies which textarea's STAR bubble is currently open. Only one
+// bubble can be active at a time; opening a new one closes the previous.
+type StarKey =
+  | { kind: "experience"; index: number }
+  | { kind: "project"; index: number };
+
+function sameStarKey(a: StarKey | null, b: StarKey): boolean {
+  return a !== null && a.kind === b.kind && a.index === b.index;
+}
 
 interface ResumeFormProps {
   data: ResumeData;
@@ -22,6 +35,8 @@ const SECTION_PILLS = [
 ];
 
 export default function ResumeForm({ data, onChange }: ResumeFormProps) {
+  const [activeStar, setActiveStar] = useState<StarKey | null>(null);
+
   const update = <K extends keyof ResumeData>(key: K, value: ResumeData[K]) =>
     onChange({ ...data, [key]: value });
 
@@ -377,8 +392,11 @@ export default function ResumeForm({ data, onChange }: ResumeFormProps) {
                       <button
                         type="button"
                         className="star-btn"
-                        title="Stella STAR rewrite — coming soon"
-                        disabled
+                        title="Polish this bullet with Stella's STAR-method coach"
+                        disabled={entry.bullets.join("").trim().length === 0}
+                        onClick={() =>
+                          setActiveStar({ kind: "experience", index })
+                        }
                       >
                         <i className="fas fa-magic" /> Stella Rewrite
                       </button>
@@ -394,6 +412,19 @@ export default function ResumeForm({ data, onChange }: ResumeFormProps) {
                         updateExperience(index, "bullets", e.target.value)
                       }
                     />
+                    {sameStarKey(activeStar, {
+                      kind: "experience",
+                      index,
+                    }) ? (
+                      <StarBubble
+                        originalBullet={entry.bullets.join("\n")}
+                        roleHint={`${entry.title} ${entry.company}`}
+                        onAccept={(rewritten) =>
+                          updateExperience(index, "bullets", rewritten)
+                        }
+                        onClose={() => setActiveStar(null)}
+                      />
+                    ) : null}
                   </div>
                 </div>
               ))}
@@ -483,8 +514,11 @@ export default function ResumeForm({ data, onChange }: ResumeFormProps) {
                       <button
                         type="button"
                         className="star-btn"
-                        title="Stella STAR rewrite — coming soon"
-                        disabled
+                        title="Polish this description with Stella's STAR-method coach"
+                        disabled={entry.description.trim().length === 0}
+                        onClick={() =>
+                          setActiveStar({ kind: "project", index })
+                        }
                       >
                         <i className="fas fa-magic" /> Stella Rewrite
                       </button>
@@ -498,6 +532,16 @@ export default function ResumeForm({ data, onChange }: ResumeFormProps) {
                         updateProject(index, "description", e.target.value)
                       }
                     />
+                    {sameStarKey(activeStar, { kind: "project", index }) ? (
+                      <StarBubble
+                        originalBullet={entry.description}
+                        roleHint={entry.name}
+                        onAccept={(rewritten) =>
+                          updateProject(index, "description", rewritten)
+                        }
+                        onClose={() => setActiveStar(null)}
+                      />
+                    ) : null}
                   </div>
                 </div>
               ))}
