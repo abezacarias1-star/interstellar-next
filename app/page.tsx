@@ -37,7 +37,7 @@ export default function HomePage() {
         <TopNav />
 
         <main className="page-content">
-          <section className="page-hero home-hero">
+          <section className="page-hero home-hero fade-in-up">
             <h1>Launch Your Journey Into Orbit</h1>
             <p>
               Discover internships, build your resume, and grow your constellation
@@ -45,7 +45,10 @@ export default function HomePage() {
             </p>
           </section>
 
-          <section className="home-search-panel content-panel">
+          <section
+            className="home-search-panel content-panel fade-in-up"
+            style={{ animationDelay: "0.18s" }}
+          >
             <div className="search-container">
               <input
                 type="text"
@@ -90,8 +93,11 @@ export default function HomePage() {
             </div>
           </section>
 
-          <section className="home-preview-grid">
-            <div className="info-card">
+          <section
+            className="home-preview-grid fade-in-up"
+            style={{ animationDelay: "0.30s" }}
+          >
+            <div className="info-card internship-card">
               <h3>Explore Opportunities</h3>
               <p>
                 Browse internship paths across technology, business, creative work,
@@ -99,7 +105,7 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="info-card">
+            <div className="info-card internship-card">
               <h3>Build Your Resume</h3>
               <p>
                 Shape your experience into a polished format that is ready for
@@ -107,7 +113,7 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="info-card">
+            <div className="info-card internship-card">
               <h3>Grow Your Network</h3>
               <p>
                 Use OrbitUnity to visualize the people you meet as a growing

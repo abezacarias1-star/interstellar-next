@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useTransition } from "react";
+import { useState } from "react";
 
-import { signOut } from "@/app/(auth)/actions";
+import AuthButton from "@/components/nav/AuthButton";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -17,22 +17,33 @@ const NAV_LINKS = [
 
 export default function TopNav() {
   const pathname = usePathname();
-  const [isPending, startTransition] = useTransition();
+  // Mobile hamburger dropdown. `nav-active` on .top-nav reveals the links
+  // under 820px; on desktop the class is inert (rules live in a media query).
+  const [menuOpen, setMenuOpen] = useState(false);
 
-  const handleLogout = () => {
-    if (isPending) return;
-    startTransition(async () => {
-      await signOut();
-    });
-  };
+  const closeMenu = () => setMenuOpen(false);
 
   return (
-    <nav className="top-nav">
-      <Link href="/" className="brand-logo">
+    <nav className={`top-nav${menuOpen ? " nav-active" : ""}`}>
+      <Link href="/" className="brand-logo" onClick={closeMenu}>
         Intern<span>Stellar</span>
       </Link>
 
-      <div className="nav-links">
+      <button
+        type="button"
+        className="mobile-menu-toggle"
+        aria-label="Toggle menu"
+        aria-expanded={menuOpen}
+        aria-controls="primaryNavLinks"
+        onClick={() => setMenuOpen((open) => !open)}
+      >
+        <i
+          className={`fas ${menuOpen ? "fa-xmark" : "fa-bars"}`}
+          aria-hidden="true"
+        />
+      </button>
+
+      <div className="nav-links" id="primaryNavLinks">
         {NAV_LINKS.map((link) => {
           const isActive =
             link.href === "/"
@@ -44,6 +55,7 @@ export default function TopNav() {
               key={link.href}
               href={link.href}
               className={isActive ? "active" : undefined}
+              onClick={closeMenu}
             >
               {link.label}
             </Link>
@@ -51,15 +63,7 @@ export default function TopNav() {
         })}
       </div>
 
-      <button
-        type="button"
-        id="logoutBtn"
-        className="logout-btn"
-        onClick={handleLogout}
-        disabled={isPending}
-      >
-        Log Out
-      </button>
+      <AuthButton onNavigate={closeMenu} />
     </nav>
   );
 }

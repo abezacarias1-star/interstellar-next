@@ -1,7 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-
 import {
   isConnectionField,
   type Connection,
@@ -9,6 +7,8 @@ import {
 } from "@/lib/connections";
 import { createConnection } from "@/lib/connections.server";
 import { errorResult, type ErrorCode } from "@/lib/errors";
+import { sanitizeOrbitLayoutSnapshot } from "@/lib/orbit-layout";
+import { saveOrbitLayout } from "@/lib/orbit-layout.server";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 export type AddConnectionResult =
@@ -57,6 +57,41 @@ export async function addConnectionAction(
     return errorResult(err, "persist_failed");
   }
 
-  revalidatePath("/orbitunity");
+  // No revalidatePath: the page is force-dynamic (fresh reads on every
+  // request) and the canvas engine owns the node list while mounted.
+  // Revalidating here re-rendered the page mid-session, which re-initialized
+  // the engine from a layout snapshot that predates the debounced save —
+  // teleporting the just-added star and reverting recent camera gestures.
   return { ok: true, connection };
+}
+
+export type SaveOrbitLayoutResult =
+  | { ok: true }
+  | { error: string; code: ErrorCode };
+
+// Persists the canvas presentation state (node positions, camera, view
+// mode) to orbit_layout. Fires debounced from the engine on every camera
+// settle, so no revalidatePath — the page is force-dynamic and re-reads
+// the row on the next visit anyway.
+export async function saveOrbitLayoutAction(
+  snapshot: unknown,
+): Promise<SaveOrbitLayoutResult> {
+  const clean = sanitizeOrbitLayoutSnapshot(snapshot);
+  if (!clean) {
+    return errorResult(null, "validation", "Invalid layout snapshot.");
+  }
+
+  const supabase = await getSupabaseServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return errorResult(null, "unauthenticated");
+
+  try {
+    await saveOrbitLayout(user.id, clean);
+  } catch (err) {
+    return errorResult(err, "persist_failed");
+  }
+
+  return { ok: true };
 }

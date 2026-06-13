@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import TopNav from "@/components/nav/TopNav";
-import CommArray from "@/components/pod/CommArray";
 import MissionControl from "@/components/resources/MissionControl";
 import ResourceCard from "@/components/resources/ResourceCard";
 import { RESOURCES, type ResourceCategory } from "@/lib/resources";
@@ -83,57 +82,12 @@ export default function ResourcesClient({
             </p>
           </section>
 
-          <div className="command-deck">
-            <MissionControl roadmap={roadmap} />
-            <CommArray />
-          </div>
-
-          {/* Telemetry modal — rendered in initial hidden state for CSS parity */}
-          <div
-            className="telemetry-backdrop"
-            id="telemetryBackdrop"
-            hidden
-          >
-            <div
-              className="telemetry-dialog"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="telemetryTitle"
-            >
-              <header className="telemetry-head">
-                <p className="telemetry-eyebrow">
-                  <i className="fas fa-satellite" /> Telemetry Report
-                </p>
-                <h3 id="telemetryTitle">Session Debrief</h3>
-                <button
-                  type="button"
-                  className="telemetry-close"
-                  id="telemetryClose"
-                  aria-label="Close"
-                >
-                  <i className="fas fa-xmark" />
-                </button>
-              </header>
-              <div className="telemetry-grid" id="telemetryGrid" />
-              <div className="telemetry-tips" id="telemetryTips" />
-              <div className="telemetry-actions">
-                <button
-                  type="button"
-                  className="pod-btn pod-btn-ghost"
-                  id="telemetryDismiss"
-                >
-                  Close Report
-                </button>
-                <button
-                  type="button"
-                  className="pod-btn pod-btn-primary"
-                  id="telemetryRetry"
-                >
-                  <i className="fas fa-rotate" /> Run Another Drill
-                </button>
-              </div>
-            </div>
-          </div>
+          {/* Communication Array (Orbital Practice) extracted from this page
+              until the Web Speech wiring is rebuilt — see
+              components/pod/CommArray.tsx, which is preserved for that work.
+              Its telemetry modal left with it. Mission Control now spans the
+              full content width on its own. */}
+          <MissionControl roadmap={roadmap} />
 
           <section className="content-panel">
             <div className="nebula-toolbar">

@@ -125,6 +125,23 @@ export default function ProfileClient({
     });
   };
 
+  // Apply a GPA extracted from an uploaded transcript: reflect it instantly in
+  // local state, then persist just that field. updateProfileAction does a
+  // partial update, so a gpa-only FormData leaves every other column intact.
+  const handleTranscriptGpa = (gpa: string) => {
+    updateField("gpa", gpa);
+    const formData = new FormData();
+    formData.set("gpa", gpa);
+    startSaving(async () => {
+      const result = await updateProfileAction(formData);
+      if ("error" in result) {
+        setSaveError({ message: result.error, code: result.code });
+      } else {
+        setSaveError(null);
+      }
+    });
+  };
+
   // Strength-step → editable DOM id. Each step pill in the strength meter
   // jumps the user to the field they need to fill in. Skills doesn't have
   // an inline-editable target — scrolling to the heatmap is enough so the
@@ -266,6 +283,7 @@ export default function ProfileClient({
             onFieldChange={updateField}
             onAvatarSelect={handleAvatarSelect}
             onBannerSelect={handleBannerSelect}
+            onGpaFromTranscript={handleTranscriptGpa}
             onJumpToStep={handleJumpToStep}
           />
 

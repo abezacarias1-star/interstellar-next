@@ -3,16 +3,19 @@
 import { useEffect, useRef, useState } from "react";
 
 import type { Connection, NewConnectionInput } from "@/lib/connections";
+import type { OrbitLayoutSnapshot } from "@/lib/orbit-layout";
 import { initOrbitMap } from "@/lib/orbitunity";
 
-import { addConnectionAction } from "./actions";
+import { addConnectionAction, saveOrbitLayoutAction } from "./actions";
 
 interface OrbitunityClientProps {
   initialConnections: Connection[];
+  initialLayout: OrbitLayoutSnapshot | null;
 }
 
 export default function OrbitunityClient({
   initialConnections,
+  initialLayout,
 }: OrbitunityClientProps) {
   const [launched, setLaunched] = useState(false);
   const [isLaunching, setIsLaunching] = useState(false);
@@ -26,6 +29,7 @@ export default function OrbitunityClient({
     if (!launched) return;
     cleanupRef.current = initOrbitMap({
       initialConnections,
+      initialLayout,
       onAddConnection: async (input: NewConnectionInput) => {
         const result = await addConnectionAction(input);
         if ("error" in result) {
@@ -33,12 +37,20 @@ export default function OrbitunityClient({
         }
         return result.connection;
       },
+      // Layout saves are best-effort presentation state — a failure must
+      // never interrupt the map, so log and move on.
+      onPersistLayout: async (snapshot: OrbitLayoutSnapshot) => {
+        const result = await saveOrbitLayoutAction(snapshot);
+        if ("error" in result) {
+          console.warn("[orbitunity] layout save failed:", result.error);
+        }
+      },
     });
     return () => {
       cleanupRef.current?.();
       cleanupRef.current = null;
     };
-  }, [launched, initialConnections]);
+  }, [launched, initialConnections, initialLayout]);
 
   const handleLaunch = () => {
     if (isLaunching) return;

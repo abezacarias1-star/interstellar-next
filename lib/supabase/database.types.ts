@@ -14,35 +14,131 @@ export type Database = {
   }
   public: {
     Tables: {
+      companies: {
+        Row: {
+          created_at: string
+          id: string
+          logo_url: string | null
+          name: string
+          website: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          logo_url?: string | null
+          name: string
+          website?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          logo_url?: string | null
+          name?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
+      company_members: {
+        Row: {
+          company_id: string
+          created_at: string
+          employer_id: string
+          role: string
+          title: string
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          employer_id: string
+          role?: string
+          title?: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          employer_id?: string
+          role?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_members_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       connections: {
         Row: {
           created_at: string
           field: string
           id: string
+          introduced_by_id: string | null
           name: string
           role: string
           school: string
+          tech_stack: string[]
           user_id: string
         }
         Insert: {
           created_at?: string
           field: string
           id?: string
+          introduced_by_id?: string | null
           name: string
           role: string
           school?: string
+          tech_stack?: string[]
           user_id: string
         }
         Update: {
           created_at?: string
           field?: string
           id?: string
+          introduced_by_id?: string | null
           name?: string
           role?: string
           school?: string
+          tech_stack?: string[]
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "connections_introduced_by_id_fkey"
+            columns: ["introduced_by_id"]
+            isOneToOne: false
+            referencedRelation: "connections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employer_saved_candidates: {
+        Row: {
+          candidate_id: string
+          created_at: string
+          employer_id: string
+        }
+        Insert: {
+          candidate_id: string
+          created_at?: string
+          employer_id: string
+        }
+        Update: {
+          candidate_id?: string
+          created_at?: string
+          employer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employer_saved_candidates_candidate_id_fkey"
+            columns: ["candidate_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       internships: {
         Row: {
@@ -92,14 +188,90 @@ export type Database = {
         }
         Relationships: []
       }
+      orbit_layout: {
+        Row: {
+          snapshot: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          snapshot?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          snapshot?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      orbit_presets: {
+        Row: {
+          created_at: string
+          field: string
+          id: string
+          name: string
+          payload: Json
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          field: string
+          id?: string
+          name: string
+          payload?: Json
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          field?: string
+          id?: string
+          name?: string
+          payload?: Json
+          user_id?: string
+        }
+        Relationships: []
+      }
+      orbit_share_tokens: {
+        Row: {
+          created_at: string
+          display_name: string
+          enabled: boolean
+          token: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string
+          enabled?: boolean
+          token?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string
+          enabled?: boolean
+          token?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
+          account_type: string
+          age_range: string
           avatar_src: string | null
           banner_src: string | null
           bio: string
           certs: string
           created_at: string
+          discoverable: boolean
           gpa: string
+          grad_year: string
           id: string
           last_upload_at: string | null
           major: string
@@ -115,12 +287,16 @@ export type Database = {
           years_exp: string
         }
         Insert: {
+          account_type?: string
+          age_range?: string
           avatar_src?: string | null
           banner_src?: string | null
           bio?: string
           certs?: string
           created_at?: string
+          discoverable?: boolean
           gpa?: string
+          grad_year?: string
           id: string
           last_upload_at?: string | null
           major?: string
@@ -136,12 +312,16 @@ export type Database = {
           years_exp?: string
         }
         Update: {
+          account_type?: string
+          age_range?: string
           avatar_src?: string | null
           banner_src?: string | null
           bio?: string
           certs?: string
           created_at?: string
+          discoverable?: boolean
           gpa?: string
+          grad_year?: string
           id?: string
           last_upload_at?: string | null
           major?: string
@@ -427,7 +607,25 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_public_orbit: {
+        Args: { p_token: string }
+        Returns: {
+          created_at: string
+          field: string
+          id: string
+          introduced_by_id: string
+          name: string
+          role: string
+          school: string
+          tech_stack: string[]
+          user_id: string
+        }[]
+      }
+      is_company_admin: {
+        Args: { target_company_id: string }
+        Returns: boolean
+      }
+      is_employer: { Args: never; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

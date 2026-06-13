@@ -1,7 +1,7 @@
 import TopNav from "@/components/nav/TopNav";
 
 // Loading skeleton for the Resources / Mission Control page. Mirrors the
-// final layout (page-hero, command-deck row, nebula-card grid) so the page
+// final layout (page-hero, roadmap panel, nebula-card grid) so the page
 // doesn't reflow when the real content streams in.
 
 const shimmer = "animate-pulse rounded bg-white/10";
@@ -24,17 +24,9 @@ export default function ResourcesLoading() {
             <div className={`${shimmer} h-4 w-[min(30rem,80vw)]`} />
           </section>
 
-          {/* command-deck: Mission Control + CommArray side by side */}
-          <div
-            className="command-deck mt-6 grid gap-4 lg:grid-cols-[2fr_1fr]"
-            aria-hidden="true"
-          >
-            <div
-              className={`
-                ${shimmer} h-[280px] w-full
-                rounded-2xl border border-white/10 bg-white/[0.04]
-              `}
-            />
+          {/* Mission Control roadmap — full width (the Communication Array
+              was extracted from this page until its rebuild). */}
+          <div className="mt-6" aria-hidden="true">
             <div
               className={`
                 ${shimmer} h-[280px] w-full

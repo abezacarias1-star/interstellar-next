@@ -1,5 +1,17 @@
 import type { Metadata } from "next";
+import { Space_Grotesk } from "next/font/google";
 import "./globals.css";
+
+// The entire design system types in Space Grotesk (300–700), matching the
+// old build's Google Fonts link. next/font self-hosts it (no render-blocking
+// request, no FOUT) and exposes it as --font-space-grotesk, which
+// globals.css references in every font-family stack.
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-space-grotesk",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "InternStellar",
@@ -12,7 +24,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={spaceGrotesk.variable}>
       <head>
         <link
           rel="stylesheet"

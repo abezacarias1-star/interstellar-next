@@ -16,7 +16,7 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100%;
-  font-family: 'Space Grotesk', 'Montserrat', Arial, sans-serif;
+  font-family: var(--font-space-grotesk, 'Space Grotesk'), 'Montserrat', Arial, sans-serif;
   background: black;
   color: white;
   overflow-x: hidden;
@@ -132,6 +132,41 @@ header {
   background: rgba(255, 80, 80, 0.22);
   border-color: rgba(255, 80, 80, 0.55);
   color: rgba(255, 210, 210, 0.95);
+}
+
+/* Signed-out counterpart to .logout-btn (rendered by AuthButton). Same
+   capsule geometry so the nav doesn't shift when the state flips, but in
+   the brand cyan and a heavier weight — it's the primary CTA for visitors. */
+.login-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 16px;
+  border: 1px solid rgba(0, 207, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(0, 207, 255, 0.08);
+  color: rgba(0, 207, 255, 0.92);
+  cursor: pointer;
+  font-size: 0.68rem;
+  font-weight: 600;
+  font-family: inherit;
+  text-transform: uppercase;
+  text-decoration: none;
+  letter-spacing: 2px;
+  transition:
+    background 0.22s ease,
+    border-color 0.22s ease,
+    color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.login-btn:hover {
+  background: rgba(0, 207, 255, 0.16);
+  border-color: rgba(0, 207, 255, 0.65);
+  color: rgba(190, 244, 255, 1);
+  box-shadow:
+    0 0 14px rgba(0, 207, 255, 0.35),
+    0 0 32px rgba(0, 207, 255, 0.14);
 }
 
 /* ===== Shared Search ===== */
@@ -321,6 +356,28 @@ header {
   gap: 10px;
 }
 
+/* Mobile hamburger toggle — hidden on desktop, revealed under 820px */
+.mobile-menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #eaf7ff;
+  font-size: 1.1rem;
+  cursor: pointer;
+  justify-self: end;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.mobile-menu-toggle:hover {
+  background: rgba(0, 207, 255, 0.14);
+  border-color: rgba(0, 207, 255, 0.5);
+}
+
 .brand-logo span {
   color: #00cfff;
 }
@@ -353,6 +410,133 @@ header {
 .nav-links a.active {
   color: rgba(255, 255, 255, 0.95);
   background: rgba(255, 255, 255, 0.09);
+}
+
+/* Auth controls in the capsule nav. The nav is a 1fr/auto/1fr grid and grid
+   items stretch to fill their track by default — pin these to the track end
+   at their natural, compact size so the pill/avatar never stretches. */
+.top-nav > .logout-btn,
+.top-nav > .login-btn,
+.top-nav > .profile-menu {
+  justify-self: end;
+  width: max-content;
+}
+
+/* ── Profile menu (avatar + glass dropdown, employer nav) ── */
+.profile-menu {
+  position: relative;
+}
+
+.profile-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: rgba(234, 247, 255, 0.85);
+  font-family: inherit;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition:
+    border-color 0.22s ease,
+    background 0.22s ease,
+    box-shadow 0.22s ease,
+    color 0.22s ease;
+}
+
+.profile-avatar:hover,
+.profile-avatar[aria-expanded="true"] {
+  border-color: rgba(0, 207, 255, 0.5);
+  background: rgba(0, 207, 255, 0.1);
+  color: #fff;
+  box-shadow:
+    0 0 14px rgba(0, 207, 255, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.profile-dropdown {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  min-width: 215px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(8, 16, 30, 0.78);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.5),
+    0 1px 0 rgba(255, 255, 255, 0.05) inset;
+  animation: profileMenuIn 0.16s ease both;
+}
+
+.profile-dropdown-id {
+  margin-bottom: 4px;
+  padding: 8px 12px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.62rem;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.45);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-dropdown-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  color: rgba(255, 255, 255, 0.68);
+  text-decoration: none;
+  font-size: 0.7rem;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  transition: color 0.18s ease, background 0.18s ease;
+}
+
+.profile-dropdown-link i {
+  width: 14px;
+  text-align: center;
+  color: rgba(0, 207, 255, 0.55);
+}
+
+.profile-dropdown-link:hover {
+  color: rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.profile-dropdown-auth {
+  margin-top: 4px;
+  padding: 8px 4px 2px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Inside the dropdown the auth pill is a normal menu row: compact padding,
+   sized by the menu itself — none of the capsule-nav stretch rules apply. */
+.profile-dropdown .logout-btn,
+.profile-dropdown .login-btn {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  padding: 8px 12px;
+}
+
+@keyframes profileMenuIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .page-content {
@@ -398,10 +582,12 @@ header {
 
 .info-card {
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 16px;
   padding: 20px;
   min-height: 150px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .info-card h3 {
@@ -1714,11 +1900,14 @@ body.orbitunity-page {
   }
 }
 
+/* ── Mobile hamburger menu + responsive nav (tablet & phone, ≤ 820px) ── */
 @media (max-width: 820px) {
   .top-nav {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    gap: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    row-gap: 12px;
     padding: 16px 20px;
     border-radius: 24px;
     top: 12px;
@@ -1726,29 +1915,88 @@ body.orbitunity-page {
   }
 
   .brand-logo {
-    justify-self: center;
+    order: 1;
   }
 
+  .mobile-menu-toggle {
+    order: 2;
+    display: inline-flex;
+    margin-left: auto;
+  }
+
+  /* Avatar stays in the capsule header row, to the right of the hamburger.
+     Its dropdown is absolutely positioned so it overlays the page as-is. */
+  .top-nav > .profile-menu {
+    order: 2;
+    margin-left: 10px;
+  }
+
+  .profile-avatar {
+    width: 42px;
+    height: 42px;
+  }
+
+  /* Links collapse by default, expand into a vertical dropdown when active */
   .nav-links {
-    justify-content: center;
-    gap: 2px;
+    order: 3;
+    flex-basis: 100%;
+    width: 100%;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
   }
 
-  .nav-right {
+  .nav-links a {
+    text-align: center;
+    padding: 12px 16px;
+    font-size: 0.72rem;
+  }
+
+  /* Auth button (bare child of .top-nav, or wrapped in .nav-right) joins the dropdown */
+  .nav-right,
+  .top-nav > .logout-btn,
+  .top-nav > .login-btn {
+    order: 4;
+    flex-basis: 100%;
+    display: none;
     justify-content: center;
   }
 
+  /* Compact, content-sized pill centered on its own dropdown row. Scoped to
+     direct nav children so it can't leak into nested menus, and no fixed
+     width — the old `width: 100%` is what stretched the button. */
+  .top-nav > .logout-btn,
+  .top-nav > .login-btn {
+    width: auto;
+    max-width: max-content;
+    margin: 0 auto;
+    padding: 9px 22px;
+  }
+
+  /* Expanded state — toggled by TopNav.tsx. The display flip restarts
+     navDropIn each open, so the dropdown slides in instead of snapping. */
+  .top-nav.nav-active .nav-links {
+    display: flex;
+    animation: navDropIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .top-nav.nav-active .nav-right,
+  .top-nav.nav-active > .logout-btn,
+  .top-nav.nav-active > .login-btn {
+    display: flex;
+    animation: navDropIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+  }
+
+  /* Responsive typography (retained from the former stacked-nav block) */
   .page-hero h1 {
     font-size: 2rem;
   }
 
   .home-hero h1 {
     font-size: 2.3rem;
-  }
-
-  .logout-btn {
-    width: 100%;
-    max-width: 220px;
   }
 
   .center-title {
@@ -1758,6 +2006,21 @@ body.orbitunity-page {
   header {
     font-size: 32px;
     padding: 14px 20px;
+  }
+}
+
+@keyframes navDropIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .top-nav.nav-active .nav-links,
+  .top-nav.nav-active .nav-right,
+  .top-nav.nav-active > .logout-btn,
+  .top-nav.nav-active > .login-btn,
+  .profile-dropdown {
+    animation: none;
   }
 }
 
@@ -2331,7 +2594,7 @@ body.orbitunity-page {
     0 0 0 1px rgba(0,0,0,0.07),
     0 10px 44px rgba(0,0,0,0.38),
     0 3px 8px rgba(0,0,0,0.22);
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-space-grotesk, 'Space Grotesk'), sans-serif;
   position: relative;
   transition: box-shadow 0.35s ease;
 }
@@ -2956,6 +3219,17 @@ body.orbitunity-page {
 #standardPanel.fade-in-up       { animation-delay: 0.15s; }
 #submitSection.fade-in-up       { animation-delay: 0.15s; }
 .tips-footer.fade-in-up         { animation-delay: 0.25s; }
+
+/* Accessibility: honor prefers-reduced-motion for the shared entrance
+   animation. The !important also neutralizes any inline animation-delay
+   applied via style props. */
+@media (prefers-reduced-motion: reduce) {
+  .fade-in-up {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
 
 /* ── Galaxy Icon (✦ star glyph) ── */
 @keyframes galaxyPulse {
@@ -4424,7 +4698,7 @@ textarea:focus {
 
 /* ── Headings: tight tracking, heavy weight ── */
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-space-grotesk, 'Space Grotesk'), sans-serif;
   font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 1.18;
@@ -4445,42 +4719,42 @@ h1, h2, h3, h4, h5, h6 {
 
 /* ── Brand logo ── */
 .brand-logo {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-space-grotesk, 'Space Grotesk'), sans-serif;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
 
 /* ── Nav links ── */
 .nav-links a {
-  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-family: var(--font-space-grotesk, 'Space Grotesk'), 'Inter', sans-serif;
   font-weight: 300;
   letter-spacing: 2px;
 }
 
 /* ── Buttons: tracked, medium-heavy ── */
 .btn-primary {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-space-grotesk, 'Space Grotesk'), sans-serif;
   font-weight: 600;
   letter-spacing: 0.06em;
   font-size: 0.88rem;
 }
 
 .btn-ghost {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-space-grotesk, 'Space Grotesk'), sans-serif;
   font-weight: 500;
   letter-spacing: 0.05em;
   font-size: 0.88rem;
 }
 
 .btn-small {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-space-grotesk, 'Space Grotesk'), sans-serif;
   font-weight: 600;
   letter-spacing: 0.05em;
   font-size: 0.78rem;
 }
 
 .back-btn {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-space-grotesk, 'Space Grotesk'), sans-serif;
   font-weight: 500;
   letter-spacing: 0.04em;
   font-size: 0.84rem;
@@ -4507,7 +4781,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* ── Scene title (inside header row) ── */
 .scene-title {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-space-grotesk, 'Space Grotesk'), sans-serif;
   font-weight: 700;
   letter-spacing: -0.025em;
   font-size: 1.2rem;
@@ -4533,7 +4807,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* ── Form fieldset legends ── */
 .form-section legend {
-  font-family: 'Space Grotesk', sans-serif !important;
+  font-family: var(--font-space-grotesk, 'Space Grotesk'), sans-serif !important;
   font-weight: 600 !important;
   letter-spacing: 0.05em !important;
   font-size: 0.8rem !important;
@@ -4542,7 +4816,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* ── Form labels ── */
 .form-group label {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-space-grotesk, 'Space Grotesk'), sans-serif;
   font-weight: 500;
   letter-spacing: 0.02em;
   font-size: 0.82rem;
@@ -4550,14 +4824,14 @@ h1, h2, h3, h4, h5, h6 {
 
 /* ── Form inputs ── */
 input, textarea, select {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-space-grotesk, 'Space Grotesk'), sans-serif;
   font-weight: 400;
   letter-spacing: 0.01em;
 }
 
 /* ── Chat message bubbles ── */
 .msg-bubble {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-space-grotesk, 'Space Grotesk'), sans-serif;
   font-weight: 400;
   letter-spacing: 0.01em;
   line-height: 1.62;
@@ -4590,14 +4864,14 @@ input, textarea, select {
 }
 
 .final-btn {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-space-grotesk, 'Space Grotesk'), sans-serif;
   font-weight: 600;
   letter-spacing: 0.06em;
 }
 
 /* ── Resume preview panel — name & headers bold ── */
 .res-name {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-space-grotesk, 'Space Grotesk'), sans-serif;
   font-weight: 700;
   letter-spacing: -0.03em;
   font-size: 1.55rem;
@@ -4605,54 +4879,54 @@ input, textarea, select {
 }
 
 .res-contact {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-space-grotesk, 'Space Grotesk'), sans-serif;
   font-weight: 300;
   letter-spacing: 0.04em;
   font-size: 0.79rem;
 }
 
 .res-summary {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-space-grotesk, 'Space Grotesk'), sans-serif;
   font-weight: 300;
   letter-spacing: 0.01em;
   line-height: 1.68;
 }
 
 .res-section h2 {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-space-grotesk, 'Space Grotesk'), sans-serif;
   font-weight: 700;
   letter-spacing: 0.1em;
   font-size: 0.72rem;
 }
 
 .res-entry-header strong {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-space-grotesk, 'Space Grotesk'), sans-serif;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 
 .res-entry-header span {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-space-grotesk, 'Space Grotesk'), sans-serif;
   font-weight: 300;
   letter-spacing: 0.02em;
 }
 
 .res-detail {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-space-grotesk, 'Space Grotesk'), sans-serif;
   font-weight: 300;
   letter-spacing: 0.01em;
   line-height: 1.6;
 }
 
 .res-bullets li {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-space-grotesk, 'Space Grotesk'), sans-serif;
   font-weight: 400;
   letter-spacing: 0.01em;
   line-height: 1.5;
 }
 
 .res-edu-entry em {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-space-grotesk, 'Space Grotesk'), sans-serif;
   font-weight: 300;
   font-style: normal;
   letter-spacing: 0.01em;
@@ -4660,7 +4934,7 @@ input, textarea, select {
 
 /* ── Tips footer ── */
 .tips-col h4 {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-space-grotesk, 'Space Grotesk'), sans-serif;
   font-weight: 700;
   letter-spacing: -0.01em;
   font-size: 0.95rem;
@@ -4673,7 +4947,7 @@ input, textarea, select {
 }
 
 .tips-link {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-space-grotesk, 'Space Grotesk'), sans-serif;
   font-weight: 500;
   letter-spacing: 0.03em;
   font-size: 0.84rem;
@@ -4710,8 +4984,20 @@ input, textarea, select {
   min-height: 120px;
   aspect-ratio: 10 / 1;
   contain: layout paint;
-  background: linear-gradient(120deg, #010d17 0%, #012233 40%, #00364d 70%, #004a5c 100%);
+  /* Glassmorphism: a translucent tint + backdrop blur so the starfield and the
+     panel behind read through, instead of the flat opaque slab that killed the
+     sense of depth. */
+  background: linear-gradient(
+    120deg,
+    rgba(1, 13, 23, 0.55) 0%,
+    rgba(1, 34, 51, 0.4) 38%,
+    rgba(0, 54, 77, 0.36) 68%,
+    rgba(0, 74, 92, 0.46) 100%
+  );
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
   border-radius: 18px 18px 0 0;
+  border-bottom: 1px solid rgba(0, 207, 255, 0.16);
   position: relative;
 }
 
@@ -4878,14 +5164,41 @@ input, textarea, select {
 /* ── Hero actions ── */
 .profile-hero-actions {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 10px;
   padding-top: 10px;
   flex-shrink: 0;
 }
 
+/* Sleek, equal-height control pair. Scoped to the hero so the global button
+   styles stay untouched. The gradient primary and the outline ghost get the
+   same box — min-height, padding, radius, type, icon gap — so they read as a
+   balanced, modern set instead of two slightly-mismatched pills. */
+.profile-hero-actions .btn-primary,
+.profile-hero-actions .profile-resume-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 20px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Transparent 1px border so the gradient primary's box height matches the
+   ghost's bordered box exactly (no 2px drift between the two). */
+.profile-hero-actions .btn-primary {
+  border: 1px solid transparent;
+}
+
 .profile-resume-btn {
   font-size: 0.85rem;
+  font-weight: 500;
 }
 
 /* ── Edit mode: editable fields highlight ── */
@@ -4907,8 +5220,10 @@ input, textarea, select {
 /* ── Profile Strength Meter ── */
 .profile-strength {
   background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(255,255,255,0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 16px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   padding: 16px 22px;
   display: flex;
   align-items: center;
@@ -5116,7 +5431,21 @@ input, textarea, select {
   margin-bottom: 20px;
 }
 
+/* When a tile expands, its siblings keep their natural compact height
+   instead of stretching to the expanded tile's height (grid default),
+   which left their content floating mid-air in a tall empty card.
+   :has() is progressive enhancement — without it, the old equal-stretch
+   behavior remains. */
+.profile-quick-stats:has(.stat-card[data-expanded="true"]) {
+  align-items: start;
+}
+
 .stat-card {
+  /* Be the containing block for the absolutely-positioned .stat-dive-hint and
+     clip the expanded detail, so neither the toggle chevron nor the expanded
+     content can ever spill out and overlap the adjacent tile. */
+  position: relative;
+  overflow: hidden;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(0, 207, 255, 0.12);
   border-radius: 14px;
@@ -5151,6 +5480,9 @@ input, textarea, select {
 
 .stat-body {
   min-width: 0;
+  /* Reserve room for the top-right dive-hint chevron so a long value
+     (or the expanded detail) never tucks underneath it. */
+  padding-right: 16px;
 }
 
 .stat-value {
@@ -5191,7 +5523,7 @@ input, textarea, select {
   background: none;
   border: none;
   color: rgba(255, 255, 255, 0.6);
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-space-grotesk, 'Space Grotesk'), sans-serif;
   font-size: 0.92rem;
   font-weight: 500;
   letter-spacing: 0.02em;
@@ -6435,17 +6767,23 @@ input, textarea, select {
   transform: translateY(-2px);
 }
 
+/* Expanded detail reads as an inset glass panel rather than bare text
+   running to the card edge — generous padding keeps it breathable. */
 .stat-detail {
-  margin-top: 10px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   font-size: 0.78rem;
-  line-height: 1.5;
+  line-height: 1.55;
   color: rgba(220, 240, 255, 0.7);
 }
 .stat-detail p {
   margin: 0;
 }
 .stat-detail p + p {
-  margin-top: 4px;
+  margin-top: 6px;
 }
 /* The clickable card gets a focus ring when keyboard-focused. */
 .stat-card-clickable:focus-visible {
@@ -6478,6 +6816,15 @@ input, textarea, select {
 .dd-overlay.dd-open {
   background: rgba(10, 10, 20, 0.45);
   backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+/* Next.js restoration: render the deep-dive as a true full-screen modal.
+   Portaled to <body>, inset-0, and above the fixed top-nav (z-index 9000) so
+   it covers the whole viewport instead of starting below the navbar. */
+.dd-overlay.is-fullscreen {
+  top: 0;
+  z-index: 9999;
 }
 
 .dd-panel {
@@ -6507,7 +6854,7 @@ input, textarea, select {
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 10px;
   color: rgba(255, 255, 255, 0.72);
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-space-grotesk, 'Space Grotesk'), sans-serif;
   font-size: 0.85rem;
   font-weight: 500;
   letter-spacing: 0.03em;
@@ -6659,6 +7006,13 @@ input, textarea, select {
   border: 1px solid rgba(127, 255, 178, 0.2);
   border-radius: 999px;
   padding: 2px 8px;
+}
+
+/* "In Progress" reads as ongoing (amber) rather than an earned honor (green). */
+.dd-table-note.is-progress {
+  color: #ffd07a;
+  background: rgba(255, 200, 90, 0.08);
+  border-color: rgba(255, 200, 90, 0.28);
 }
 
 /* ── Editable GPA cells (semester table in deep dive) ── */
@@ -6915,7 +7269,7 @@ input, textarea, select {
 }
 
 .dd-cert-id {
-  font-family: 'Space Grotesk', monospace;
+  font-family: var(--font-space-grotesk, 'Space Grotesk'), monospace;
   font-size: 0.78rem !important;
   letter-spacing: 0.08em;
   color: #7fffb2 !important;
@@ -9563,8 +9917,14 @@ input, textarea, select {
   text-decoration: none;
   overflow: hidden;
   transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
-  animation: fadeInUp 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
-  animation-delay: var(--enter-delay, 0s);
+  /* `backwards` (not `both`): a forwards-filling animation pins `transform`
+     after it ends, which would kill the hover lift transition. Every card
+     also shimmers in its own category color — see the Category pulse block;
+     the second delay staggers each card's pulse alongside its entrance so
+     the grid shimmers organically instead of in lockstep. */
+  animation: fadeInUp 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94) backwards,
+             nebulaPulse 3.2s ease-in-out infinite;
+  animation-delay: var(--enter-delay, 0s), calc(1s + var(--enter-delay, 0s));
 }
 
 .nebula-card::before {
@@ -9709,28 +10069,29 @@ input, textarea, select {
   box-shadow: 0 0 14px rgba(167, 139, 250, 0.4);
 }
 
-/* ── Major-matched pulse ── */
+/* ── Category pulse ── */
+/* Every card pulses softly in its own category color, in every tab — the
+   base .nebula-card rule carries the cyan default, so software falls
+   through to it. The attribute selectors below only swap the pulse's
+   keyframes per category (animation-name keeps the shared timing/delays
+   declared on the base rule). `.is-pulse` (major-matched) needs no extra
+   rule — those cards pulse like the rest, exactly as in the old build. */
 @keyframes nebulaPulse {
   0%, 100% { box-shadow: 0 0 0 1px rgba(0, 207, 255, 0.18), 0 0 18px rgba(0, 207, 255, 0.12); }
   50%      { box-shadow: 0 0 0 1px rgba(0, 207, 255, 0.45), 0 0 28px rgba(0, 207, 255, 0.32); }
 }
 
-.nebula-card.is-pulse {
-  animation: fadeInUp 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94) both,
-             nebulaPulse 3.2s ease-in-out 1s infinite;
+.nebula-card[data-category="construction"] {
+  animation-name: fadeInUp, nebulaPulseOrange;
 }
-
-.nebula-card.is-pulse[data-category="construction"] {
-  animation: fadeInUp 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94) both,
-             nebulaPulseOrange 3.2s ease-in-out 1s infinite;
+.nebula-card[data-category="business"] {
+  animation-name: fadeInUp, nebulaPulsePurple;
 }
-.nebula-card.is-pulse[data-category="business"] {
-  animation: fadeInUp 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94) both,
-             nebulaPulsePurple 3.2s ease-in-out 1s infinite;
+.nebula-card[data-category="interviews"] {
+  animation-name: fadeInUp, nebulaPulseGreen;
 }
-.nebula-card.is-pulse[data-category="interviews"] {
-  animation: fadeInUp 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94) both,
-             nebulaPulseGreen 3.2s ease-in-out 1s infinite;
+.nebula-card[data-category="general"] {
+  animation-name: fadeInUp, nebulaPulseLavender;
 }
 
 @keyframes nebulaPulseOrange {
@@ -9744,6 +10105,10 @@ input, textarea, select {
 @keyframes nebulaPulseGreen {
   0%, 100% { box-shadow: 0 0 0 1px rgba(122, 229, 130, 0.18), 0 0 18px rgba(122, 229, 130, 0.12); }
   50%      { box-shadow: 0 0 0 1px rgba(122, 229, 130, 0.5),  0 0 28px rgba(122, 229, 130, 0.32); }
+}
+@keyframes nebulaPulseLavender {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.18), 0 0 18px rgba(167, 139, 250, 0.12); }
+  50%      { box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.5),  0 0 28px rgba(167, 139, 250, 0.32); }
 }
 
 /* ── Empty state ── */
@@ -10997,6 +11362,43 @@ html.auth-page {
   color: white;
 }
 
+/* ── Employer onboarding wizard ──
+   The panel reuses .content-panel glass + .auth-form input styling; these
+   rules add the labeled-field layout the auth pages don't have. */
+.company-wizard {
+  width: min(560px, 100%);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.wizard-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  text-align: left;
+}
+
+.wizard-field label {
+  font-size: 0.66rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.8px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.wizard-optional {
+  margin-left: 6px;
+  font-weight: 300;
+  letter-spacing: 1.2px;
+  color: rgba(255, 255, 255, 0.32);
+}
+
+/* Pending submits set readOnly (not disabled) so focus isn't dropped. */
+.wizard-field input[readonly] {
+  opacity: 0.55;
+  cursor: progress;
+}
+
 .auth-message {
   min-height: 20px;
   margin-top: 10px;
@@ -11482,5 +11884,407 @@ html.auth-page {
   .resume-printable .res-edu-entry,
   .resume-printable .res-section {
     break-inside: avoid;
+  }
+}
+
+/* ── Transcript → GPA uploader (Profile GPA stat-card) ───────────────────── */
+.transcript-upload {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(0, 207, 255, 0.16);
+  text-align: left;
+}
+
+.transcript-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(0, 207, 255, 0.12);
+  border: 1px solid rgba(0, 207, 255, 0.4);
+  color: #d6f6ff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.transcript-upload-btn:hover {
+  background: rgba(0, 207, 255, 0.2);
+  border-color: rgba(0, 207, 255, 0.7);
+  transform: translateY(-1px);
+}
+
+.transcript-upload-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: #8ae9ff;
+}
+
+.transcript-upload-review {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.transcript-upload-found {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #eaf7ff;
+}
+
+.transcript-upload-found strong {
+  color: #5dffa3;
+  font-size: 1.05rem;
+}
+
+.transcript-upload-delta {
+  color: rgba(180, 210, 245, 0.7);
+  font-size: 0.82rem;
+}
+
+.transcript-upload-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.transcript-upload-apply,
+.transcript-upload-cancel {
+  font-size: 0.82rem;
+  padding: 7px 14px;
+}
+
+.transcript-upload-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.82rem;
+  color: #ffb4b4;
+}
+
+.transcript-upload-hint {
+  margin: 10px 0 0;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: rgba(180, 210, 245, 0.6);
+}
+
+/* ==========================================================================
+   Employer — Talent Radar (TalentCard)
+   Glass candidate cards for the employer dashboard grid. Mirrors the
+   explore page's exp-card physics: spring lift + cyan glow on hover.
+   ========================================================================== */
+
+/* Phase-2 placeholder controls: disabled discovery controls must not
+   advertise interactivity (house rule — see .btn-primary's :disabled
+   pattern). These live here, not as Tailwind utilities, because un-layered
+   globals beat layered utilities in this codebase. */
+.search-container input:disabled,
+.search-container button:disabled,
+.nebula-cat-btn:disabled {
+  cursor: not-allowed;
+}
+
+.search-container button:disabled:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.nebula-cat-btn:disabled:hover {
+  background: rgba(0, 207, 255, 0.06);
+  border-color: rgba(0, 207, 255, 0.22);
+  color: rgba(200, 230, 255, 0.72);
+}
+
+.talent-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 18px;
+}
+
+.talent-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding: 20px;
+  cursor: pointer;
+  border-radius: 16px;
+  background: rgba(8, 13, 32, 0.7);
+  border: 1px solid rgba(0, 207, 255, 0.14);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+              border-color 0.25s ease,
+              box-shadow 0.3s ease,
+              background 0.25s ease;
+  /* `backwards` (not `both`) — a forwards-filling animation pins `transform`
+     and would kill the hover lift. --enter-delay staggers the grid cascade. */
+  animation: fadeInUp 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94) backwards;
+  animation-delay: var(--enter-delay, 0s);
+}
+
+.talent-card:hover {
+  transform: translateY(-4px) scale(1.02);
+  background: rgba(10, 17, 38, 0.78);
+  border-color: rgba(0, 207, 255, 0.45);
+  box-shadow: 0 14px 38px rgba(0, 207, 255, 0.16), 0 0 0 1px rgba(0, 207, 255, 0.10);
+}
+
+.talent-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.talent-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #dff8ff;
+  background: linear-gradient(135deg, #012233, #024d6a);
+  border: 2px solid rgba(0, 207, 255, 0.45);
+  box-shadow: 0 0 14px rgba(0, 207, 255, 0.18);
+}
+
+.talent-id {
+  flex: 1;
+  min-width: 0;
+}
+
+.talent-name {
+  margin: 0 0 3px;
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #eaf4ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.talent-school {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 300;
+  color: rgba(200, 220, 245, 0.65);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.talent-school i {
+  color: rgba(0, 207, 255, 0.6);
+  margin-right: 5px;
+  font-size: 0.68rem;
+}
+
+.talent-gpa {
+  flex-shrink: 0;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: rgba(0, 207, 255, 0.12);
+  border: 1px solid rgba(0, 207, 255, 0.35);
+  color: #8ae9ff;
+  white-space: nowrap;
+}
+
+.talent-gpa i {
+  font-size: 0.6rem;
+}
+
+/* ≥ 3.8 — same green accent as the explore page's strong-match badge */
+.talent-gpa--high {
+  background: rgba(0, 207, 128, 0.14);
+  border-color: rgba(0, 207, 128, 0.4);
+  color: #00e688;
+}
+
+.talent-major {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: rgba(220, 240, 255, 0.88);
+}
+
+.talent-major i {
+  color: rgba(0, 207, 255, 0.65);
+  margin-right: 6px;
+  font-size: 0.76rem;
+}
+
+/* Static skill pills matching the .nebula-cat-btn pill styling. The
+   cluster is a real <ul> for list semantics — reset the UA list styles. */
+.talent-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.talent-skill-pill {
+  padding: 5px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 207, 255, 0.22);
+  background: rgba(0, 207, 255, 0.06);
+  color: rgba(200, 230, 255, 0.78);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.talent-card-footer {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.talent-year {
+  font-size: 0.72rem;
+  /* 0.75 alpha composites to ~6.3:1 on the card glass — WCAG AA needs 4.5:1
+     (the sibling explore-card value of 0.5 alpha lands at ~3.3:1 and fails). */
+  color: rgba(160, 190, 255, 0.75);
+  letter-spacing: 0.04em;
+}
+
+.talent-view-btn {
+  padding: 6px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 207, 255, 0.4);
+  background: rgba(0, 207, 255, 0.1);
+  color: #8ae9ff;
+  font-size: 0.76rem;
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease,
+              color 0.18s ease, transform 0.18s ease;
+}
+
+.talent-view-btn:not(:disabled):hover {
+  background: rgba(0, 207, 255, 0.2);
+  border-color: rgba(0, 207, 255, 0.7);
+  color: #d6f6ff;
+  transform: translateY(-1px);
+}
+
+/* Inert until Phase 3 wires profile views — present, but honest about it. */
+.talent-view-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* ── Pipeline bookmark (save / unsave toggle) ── */
+.talent-card-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.talent-save-btn {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 207, 255, 0.35);
+  background: rgba(0, 207, 255, 0.07);
+  color: rgba(138, 233, 255, 0.8);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease,
+              color 0.18s ease, transform 0.18s ease, box-shadow 0.25s ease;
+}
+
+.talent-save-btn:hover {
+  background: rgba(0, 207, 255, 0.16);
+  border-color: rgba(0, 207, 255, 0.65);
+  color: #d6f6ff;
+  transform: translateY(-1px);
+}
+
+.talent-save-btn.is-saved {
+  background: rgba(0, 207, 255, 0.22);
+  border-color: rgba(0, 207, 255, 0.85);
+  color: #00cfff;
+  box-shadow: 0 0 14px rgba(0, 207, 255, 0.35);
+}
+
+.talent-save-btn.is-saved:hover {
+  background: rgba(0, 207, 255, 0.3);
+  color: #d6f6ff;
+}
+
+/* Modal placement: pinned to the panel's top-right, opposite Back to Radar. */
+.talent-save-btn--modal {
+  position: absolute;
+  top: 26px;
+  right: 78px; /* left of the X close button */
+  width: 38px;
+  height: 38px;
+  z-index: 2;
+}
+
+/* Corner close — same glass circle as the modal bookmark, warm on hover. */
+.dd-x-btn {
+  position: absolute;
+  top: 26px;
+  right: 30px;
+  z-index: 2;
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.dd-x-btn:hover {
+  background: rgba(255, 90, 90, 0.14);
+  border-color: rgba(255, 90, 90, 0.45);
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .talent-card {
+    animation: none !important;
+  }
+  .talent-card,
+  .talent-card:hover,
+  .talent-view-btn,
+  .talent-view-btn:hover {
+    transition: none;
+    transform: none;
   }
 }

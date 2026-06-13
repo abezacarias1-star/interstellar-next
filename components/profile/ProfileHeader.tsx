@@ -1,14 +1,9 @@
 "use client";
 
-import {
-  useEffect,
-  useState,
-  type ChangeEvent,
-  type ReactNode,
-} from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
+import StatDetailModal from "@/components/profile/StatDetailModal";
 import { evaluateStrength, type Profile } from "@/lib/profile";
-
-type StatKey = "gpa" | "major" | "exp" | "osha";
+import type { StatKey } from "@/lib/profile-deepdive";
 
 interface ProfileHeaderProps {
   profile: Profile;
@@ -17,6 +12,11 @@ interface ProfileHeaderProps {
   onFieldChange: <K extends keyof Profile>(key: K, value: Profile[K]) => void;
   onAvatarSelect: (file: File) => void;
   onBannerSelect: (file: File) => void;
+  /**
+   * Apply a GPA extracted from an uploaded transcript. The owner updates
+   * local profile state and persists it to Supabase.
+   */
+  onGpaFromTranscript: (gpa: string) => void;
   /**
    * Optional handler invoked when an incomplete strength-step pill is
    * clicked. Receives the step's `id` (matches `StrengthStep.id`). Owners
@@ -34,59 +34,21 @@ export default function ProfileHeader({
   onFieldChange,
   onAvatarSelect,
   onBannerSelect,
+  onGpaFromTranscript,
   onJumpToStep,
 }: ProfileHeaderProps) {
   const { pct } = evaluateStrength(profile);
   const dashOffset = RING_CIRCUMFERENCE * (1 - pct / 100);
 
-  // Track which top stat tile (if any) is expanded. Only one at a time —
-  // re-clicking an already-expanded tile collapses it.
-  const [expandedTile, setExpandedTile] = useState<StatKey | null>(null);
-  const toggleTile = (key: StatKey) =>
-    setExpandedTile((prev) => (prev === key ? null : key));
+  // Which stat card's full-screen deep-dive modal is open (null = none).
+  // Clicking a card no longer expands the grid — it launches StatDetailModal.
+  const [activeStat, setActiveStat] = useState<StatKey | null>(null);
 
-  // Entering edit mode collapses any open tile so the user can focus on the
-  // editable values without an expanded detail panel competing for attention.
+  // Entering edit mode dismisses any open deep-dive so the user can focus on
+  // the editable stat values.
   useEffect(() => {
-    if (isEditing) setExpandedTile(null);
+    if (isEditing) setActiveStat(null);
   }, [isEditing]);
-
-  // Per-stat expanded detail. Pulled from existing profile fields where it
-  // adds context (GPA → university, Major → university), and otherwise a
-  // short hint pointing the user back to the source of truth (Resume Builder).
-  const universityLabel = profile.university.trim() || "your school";
-  const tileDetails: Record<StatKey, ReactNode> = {
-    gpa: (
-      <>
-        <p>Cumulative GPA recorded against {universityLabel}.</p>
-        <p>Update through the Resume Builder to keep every surface in sync.</p>
-      </>
-    ),
-    major: (
-      <>
-        <p>
-          {profile.major.trim()
-            ? `Pursuing ${profile.major.trim()} at ${universityLabel}.`
-            : `Add your degree in the Resume Builder and it will sync here.`}
-        </p>
-      </>
-    ),
-    exp: (
-      <>
-        <p>Combined hands-on time across internships, projects, and roles.</p>
-        <p>Edit specific entries on your resume to update this rollup.</p>
-      </>
-    ),
-    osha: (
-      <>
-        <p>
-          {profile.certs.trim()
-            ? `Headline credential: ${profile.certs.trim()}.`
-            : `No certifications yet — add one in the Resume Builder.`}
-        </p>
-      </>
-    ),
-  };
 
   const subtitle =
     pct >= 90
@@ -264,9 +226,7 @@ export default function ProfileHeader({
           isEditing={isEditing}
           onChange={(value) => onFieldChange("gpa", value)}
           fieldId="statGPA"
-          isExpanded={expandedTile === "gpa"}
-          onToggle={() => toggleTile("gpa")}
-          expandedDetail={tileDetails.gpa}
+          onOpen={() => setActiveStat("gpa")}
         />
         <StatCard
           id="statCardMajor"
@@ -277,9 +237,7 @@ export default function ProfileHeader({
           isEditing={isEditing}
           onChange={(value) => onFieldChange("major", value)}
           fieldId="statMajor"
-          isExpanded={expandedTile === "major"}
-          onToggle={() => toggleTile("major")}
-          expandedDetail={tileDetails.major}
+          onOpen={() => setActiveStat("major")}
         />
         <StatCard
           id="statCardExp"
@@ -290,9 +248,7 @@ export default function ProfileHeader({
           isEditing={isEditing}
           onChange={(value) => onFieldChange("yearsExp", value)}
           fieldId="statYearsExp"
-          isExpanded={expandedTile === "exp"}
-          onToggle={() => toggleTile("exp")}
-          expandedDetail={tileDetails.exp}
+          onOpen={() => setActiveStat("exp")}
         />
         <StatCard
           id="statCardOsha"
@@ -303,9 +259,7 @@ export default function ProfileHeader({
           isEditing={isEditing}
           onChange={(value) => onFieldChange("certs", value)}
           fieldId="statCerts"
-          isExpanded={expandedTile === "osha"}
-          onToggle={() => toggleTile("osha")}
-          expandedDetail={tileDetails.osha}
+          onOpen={() => setActiveStat("osha")}
         />
       </div>
 
@@ -350,6 +304,15 @@ export default function ProfileHeader({
         </div>
         <StrengthSteps profile={profile} onJumpToStep={onJumpToStep} />
       </div>
+
+      {activeStat ? (
+        <StatDetailModal
+          statKey={activeStat}
+          profile={profile}
+          onClose={() => setActiveStat(null)}
+          onGpaFromTranscript={onGpaFromTranscript}
+        />
+      ) : null}
     </>
   );
 }
@@ -363,12 +326,8 @@ interface StatCardProps {
   isEditing: boolean;
   onChange: (value: string) => void;
   fieldId: string;
-  /** Whether this tile's detail panel is currently expanded. */
-  isExpanded: boolean;
-  /** Parent-owned toggle — closes any other open tile and opens this one. */
-  onToggle: () => void;
-  /** Markup rendered inside the expanded panel. */
-  expandedDetail: ReactNode;
+  /** Open this stat's full-screen deep-dive modal (view mode only). */
+  onOpen: () => void;
 }
 
 function StatCard({
@@ -380,47 +339,37 @@ function StatCard({
   isEditing,
   onChange,
   fieldId,
-  isExpanded,
-  onToggle,
-  expandedDetail,
+  onOpen,
 }: StatCardProps) {
-  // Card-level click toggles expansion when not editing. In edit mode,
-  // clicks belong to the contentEditable value div — toggling would steal
-  // the cursor placement, so we no-op the parent click handler instead.
+  // View mode: clicking the card opens its deep-dive modal. Edit mode: clicks
+  // belong to the contentEditable value, so the card click is a no-op.
   const handleCardClick = () => {
-    if (!isEditing) onToggle();
+    if (!isEditing) onOpen();
   };
 
-  // Keyboard a11y: Enter / Space on the focused card toggles. We only opt
-  // into role="button" + tabIndex when we're the click target (i.e. not in
-  // edit mode) so the contentEditable child remains the natural focus.
+  // Keyboard a11y: Enter / Space opens the modal when not editing. We only opt
+  // into role="button" + tabIndex out of edit mode so the contentEditable
+  // child stays the natural focus target while editing.
   const handleCardKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (isEditing) return;
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      onToggle();
+      onOpen();
     }
   };
-
-  const detailPanelId = `${id}-detail`;
 
   return (
     <div
       className="stat-card stat-card-clickable"
       id={id}
       data-stat={stat}
-      data-expanded={isExpanded || undefined}
-      title={
-        isEditing
-          ? undefined
-          : `Click to ${isExpanded ? "collapse" : "explore"} ${label}`
-      }
+      title={isEditing ? undefined : `Open ${label} details`}
       onClick={handleCardClick}
       onKeyDown={handleCardKeyDown}
       role={isEditing ? undefined : "button"}
       tabIndex={isEditing ? undefined : 0}
-      aria-expanded={isExpanded}
-      aria-controls={detailPanelId}
+      aria-haspopup={isEditing ? undefined : "dialog"}
+      aria-label={isEditing ? undefined : `Open ${label} details`}
     >
       <div className="stat-icon">
         <i className={`fas ${icon}`} />
@@ -433,7 +382,7 @@ function StatCard({
           spellCheck={false}
           suppressContentEditableWarning
           // Block clicks inside the editable value from bubbling to the card —
-          // otherwise placing the cursor would also toggle expansion.
+          // otherwise placing the cursor would also open the modal.
           onClick={(event) => {
             if (isEditing) event.stopPropagation();
           }}
@@ -442,26 +391,9 @@ function StatCard({
           {value}
         </div>
         <div className="stat-label">{label}</div>
-
-        {/* Expanded detail panel. max-height transition keeps the animation
-            smooth without measuring intrinsic content height; 200px is well
-            above any of the per-stat detail strings we render today. */}
-        <div
-          id={detailPanelId}
-          className="stat-detail-wrap overflow-hidden transition-[max-height,opacity] duration-300 ease-out"
-          style={{
-            maxHeight: isExpanded ? "200px" : "0px",
-            opacity: isExpanded ? 1 : 0,
-          }}
-          aria-hidden={!isExpanded}
-        >
-          <div className="stat-detail">{expandedDetail}</div>
-        </div>
       </div>
       <div className="stat-dive-hint" aria-hidden="true">
-        <i
-          className={`fas ${isExpanded ? "fa-compress-alt" : "fa-expand-alt"}`}
-        />
+        <i className="fas fa-up-right-and-down-left-from-center" />
       </div>
     </div>
   );

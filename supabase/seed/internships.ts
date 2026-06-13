@@ -2,10 +2,19 @@
 // array in lib/internships.ts. Run with `npm run db:seed`.
 //
 // Uses the service role key, which bypasses RLS. NEVER commit it — this
-// script reads it from the environment at runtime. `.env.local` is loaded
-// automatically by `dotenv/config` so the same file Next.js uses works here.
+// script reads it from the environment at runtime.
+//
+// `dotenv/config` only auto-loads `.env`; `.env.local` (where Next.js keeps
+// secrets, and where this project's vars live) is a Next.js convention dotenv
+// knows nothing about, so a standalone tsx script must load it explicitly.
+// Load `.env` first if present, then let `.env.local` override — mirroring
+// Next.js precedence. Paths resolve from the project root, the cwd for
+// `npm run` scripts.
 
-import "dotenv/config";
+import { config } from "dotenv";
+
+config();
+config({ path: ".env.local", override: true });
 
 import { createClient } from "@supabase/supabase-js";
 

@@ -1,0 +1,109 @@
+"use server";
+
+import { redirect } from "next/navigation";
+
+import { validateCompanyInput, type CompanyField } from "@/lib/company";
+import { createCompany, hasCompanyMembership } from "@/lib/company.server";
+import { errorResult, type ErrorCode } from "@/lib/errors";
+import { saveCandidate, unsaveCandidate } from "@/lib/pipeline.server";
+import { getSupabaseServerClient } from "@/lib/supabase/server";
+
+export type ToggleSaveResult = { ok: true } | { error: string; code: ErrorCode };
+
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Save (or unsave) a candidate into the signed-in employer's pipeline.
+ * RLS (migration 0011) is the real gate — employer_id = auth.uid() and
+ * is_employer() are enforced by the database; this action just provides a
+ * clean result shape for the optimistic UI to confirm or revert against.
+ * No revalidatePath: the dashboard reads cookies (force-dynamic) and the
+ * toggling client component owns the optimistic state.
+ */
+export async function setCandidateSavedAction(
+  candidateId: string,
+  saved: boolean,
+): Promise<ToggleSaveResult> {
+  if (typeof candidateId !== "string" || !UUID_RE.test(candidateId)) {
+    return errorResult(null, "validation", "Invalid candidate.");
+  }
+
+  const supabase = await getSupabaseServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return errorResult(null, "unauthenticated");
+
+  try {
+    if (saved) {
+      await saveCandidate(user.id, candidateId);
+    } else {
+      await unsaveCandidate(user.id, candidateId);
+    }
+  } catch (err) {
+    return errorResult(err, "persist_failed", "Couldn't update your pipeline.");
+  }
+
+  return { ok: true };
+}
+
+export type CreateCompanyResult = {
+  error: string;
+  code: ErrorCode;
+  /** Set for validation failures so the form can flag the exact input. */
+  field?: CompanyField;
+};
+
+/**
+ * Level 3 onboarding: create the employer's company. Validation runs in
+ * lib/company (pure, unit-tested); RLS (migration 0012) is the real gate —
+ * companies_insert_employer rejects non-employer accounts and the
+ * on_company_created trigger seats the creator as admin in the same
+ * statement. On success this redirects to the dashboard, whose (portal)
+ * layout re-checks membership against the fresh row.
+ */
+export async function createCompanyAction(input: {
+  name: string;
+  website: string;
+  title: string;
+}): Promise<CreateCompanyResult | void> {
+  const validated = validateCompanyInput(input ?? {});
+  if (!validated.ok) {
+    return {
+      ...errorResult(null, "validation", validated.error),
+      field: validated.field,
+    };
+  }
+
+  const supabase = await getSupabaseServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return errorResult(null, "unauthenticated");
+
+  // The UI gates (onboarding reverse-redirect, (portal) layout) don't protect
+  // this endpoint — server actions are public POST routes. Re-check here so a
+  // replayed call can't mint companies for an already-onboarded employer.
+  if (await hasCompanyMembership()) {
+    return errorResult(
+      null,
+      "validation",
+      "You already belong to a company — head to your dashboard.",
+    );
+  }
+
+  try {
+    await createCompany(user.id, validated.value);
+  } catch (err) {
+    return errorResult(
+      err,
+      "persist_failed",
+      "Couldn't create your company. Please try again.",
+    );
+  }
+
+  // Outside the try block so the control-flow throw NEXT_REDIRECT uses to
+  // navigate is never swallowed by the persist_failed handler.
+  redirect("/employer/dashboard");
+}

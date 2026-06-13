@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import ProfileHeader from '@/components/profile/ProfileHeader'
@@ -16,6 +16,7 @@ function setup({ profile, isEditing = false }: RenderOpts = {}) {
   const onFieldChange = vi.fn()
   const onAvatarSelect = vi.fn()
   const onBannerSelect = vi.fn()
+  const onGpaFromTranscript = vi.fn()
 
   const utils = render(
     <ProfileHeader
@@ -25,6 +26,7 @@ function setup({ profile, isEditing = false }: RenderOpts = {}) {
       onFieldChange={onFieldChange}
       onAvatarSelect={onAvatarSelect}
       onBannerSelect={onBannerSelect}
+      onGpaFromTranscript={onGpaFromTranscript}
     />,
   )
 
@@ -34,6 +36,7 @@ function setup({ profile, isEditing = false }: RenderOpts = {}) {
     onFieldChange,
     onAvatarSelect,
     onBannerSelect,
+    onGpaFromTranscript,
   }
 }
 
@@ -53,9 +56,8 @@ describe('ProfileHeader — render', () => {
 
     expect(screen.getByRole('heading', { name: 'Test User' })).toBeInTheDocument()
     expect(screen.getByText('My tagline')).toBeInTheDocument()
-    // University now appears in multiple places (the dedicated header line
-    // plus stat-tile expanded detail strings), so query the canonical
-    // element by id rather than a broad regex over the whole document.
+    // Query the canonical university element by id rather than a broad regex
+    // over the whole document.
     expect(document.getElementById('profileUniversity')).toHaveTextContent(/CSUP/)
     expect(screen.getByText('3.9')).toBeInTheDocument()
     expect(screen.getByText('CM')).toBeInTheDocument()
@@ -64,46 +66,83 @@ describe('ProfileHeader — render', () => {
   })
 })
 
-describe('ProfileHeader — stat tile expansion', () => {
-  it('expanded-tile state defaults to none — clicking the GPA tile expands it', async () => {
+describe('ProfileHeader — stat deep-dive modal', () => {
+  it('clicking the GPA tile opens the full-screen Academic Performance modal', async () => {
     const user = userEvent.setup()
-    setup({
-      profile: { gpa: '3.9', university: 'CSUP', major: 'CM' },
+    setup({ profile: { gpa: '3.93', university: 'CSUP', major: 'CM' } })
+
+    // No modal at rest; the tile advertises a dialog popup.
+    expect(screen.queryByRole('dialog')).toBeNull()
+    const gpaCard = document.getElementById('statCardGPA')!
+    expect(gpaCard.getAttribute('aria-haspopup')).toBe('dialog')
+
+    await user.click(gpaCard)
+
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('Academic Performance')).toBeInTheDocument()
+    expect(within(dialog).getByText('Semester Breakdown')).toBeInTheDocument()
+    expect(within(dialog).getByText('Relevant Coursework')).toBeInTheDocument()
+    // Header value reflects the live profile GPA, not a hardcoded seed.
+    expect(within(dialog).getByText('3.93')).toBeInTheDocument()
+    // Restored coursework + semester tags.
+    expect(within(dialog).getByText('Estimating & Cost Control')).toBeInTheDocument()
+    expect(within(dialog).getByText('In Progress')).toBeInTheDocument()
+  })
+
+  it('clicking the Major tile opens the Program Details modal', async () => {
+    const user = userEvent.setup()
+    setup({ profile: { major: 'CM' } })
+
+    await user.click(document.getElementById('statCardMajor')!)
+
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('Program Details')).toBeInTheDocument()
+    expect(within(dialog).getByText('About the Program')).toBeInTheDocument()
+    expect(within(dialog).getByText('Core Focus Areas')).toBeInTheDocument()
+    expect(within(dialog).getByText('Career Pathways')).toBeInTheDocument()
+    expect(within(dialog).getByText('Project Manager')).toBeInTheDocument()
+  })
+
+  it('Back to Profile button closes the modal and returns focus to the stat tile', async () => {
+    const user = userEvent.setup()
+    setup({ profile: { gpa: '3.9', major: 'CM' } })
+
+    const gpaCard = document.getElementById('statCardGPA')!
+    await user.click(gpaCard)
+    const dialog = await screen.findByRole('dialog')
+
+    await user.click(within(dialog).getByRole('button', { name: /back to profile/i }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    // Focus returns to the tile that opened the dialog (WCAG 2.4.3).
+    expect(gpaCard).toHaveFocus()
+  })
+
+  it('Escape closes the modal and restores body scroll', async () => {
+    const user = userEvent.setup()
+    setup({ profile: { gpa: '3.9' } })
+
+    await user.click(document.getElementById('statCardGPA')!)
+    await screen.findByRole('dialog')
+    expect(document.body.style.overflow).toBe('hidden')
+
+    await user.keyboard('{Escape}')
+    // Generous timeout: the 260ms close animation can race the default 1s
+    // under full-suite load (observed flake).
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), {
+      timeout: 3000,
     })
-
-    const gpaCard = document.getElementById('statCardGPA')!
-    expect(gpaCard.getAttribute('data-expanded')).toBeNull()
-    expect(gpaCard.getAttribute('aria-expanded')).toBe('false')
-
-    await user.click(gpaCard)
-    expect(gpaCard.getAttribute('data-expanded')).toBe('true')
-    expect(gpaCard.getAttribute('aria-expanded')).toBe('true')
+    expect(document.body.style.overflow).toBe('')
   })
 
-  it('clicking a second tile collapses the first and opens the second', async () => {
-    const user = userEvent.setup()
-    setup({ profile: { gpa: '3.9', major: 'CM', university: 'CSUP' } })
-
-    const gpaCard = document.getElementById('statCardGPA')!
-    const majorCard = document.getElementById('statCardMajor')!
-
-    await user.click(gpaCard)
-    expect(gpaCard.getAttribute('data-expanded')).toBe('true')
-
-    await user.click(majorCard)
-    expect(gpaCard.getAttribute('data-expanded')).toBeNull()
-    expect(majorCard.getAttribute('data-expanded')).toBe('true')
-  })
-
-  it('does not toggle expansion while in edit mode (clicks land in the editable value)', async () => {
+  it('does not open the modal while in edit mode (clicks land in the editable value)', async () => {
     const user = userEvent.setup()
     setup({ isEditing: true, profile: { gpa: '3.9' } })
 
     const gpaCard = document.getElementById('statCardGPA')!
-    // In edit mode the card is no longer keyboard-focusable as a button.
+    // In edit mode the card is no longer a button and never opens a dialog.
     expect(gpaCard.getAttribute('role')).toBeNull()
     await user.click(gpaCard)
-    expect(gpaCard.getAttribute('data-expanded')).toBeNull()
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 })
 
@@ -120,6 +159,7 @@ describe('ProfileHeader — edit mode toggling', () => {
         onFieldChange={() => {}}
         onAvatarSelect={() => {}}
         onBannerSelect={() => {}}
+        onGpaFromTranscript={() => {}}
       />,
     )
     expect(screen.getByRole('button', { name: /save changes/i })).toBeInTheDocument()
@@ -146,6 +186,7 @@ describe('ProfileHeader — edit mode toggling', () => {
         onFieldChange={() => {}}
         onAvatarSelect={() => {}}
         onBannerSelect={() => {}}
+        onGpaFromTranscript={() => {}}
       />,
     )
     expect(

@@ -1,4 +1,5 @@
 import { getCurrentUserConnections } from "@/lib/connections.server";
+import { getCurrentUserOrbitLayout } from "@/lib/orbit-layout.server";
 
 import OrbitunityClient from "./OrbitunityClient";
 
@@ -6,6 +7,14 @@ import OrbitunityClient from "./OrbitunityClient";
 export const dynamic = "force-dynamic";
 
 export default async function OrbitunityPage() {
-  const initialConnections = await getCurrentUserConnections();
-  return <OrbitunityClient initialConnections={initialConnections} />;
+  const [initialConnections, initialLayout] = await Promise.all([
+    getCurrentUserConnections(),
+    getCurrentUserOrbitLayout(),
+  ]);
+  return (
+    <OrbitunityClient
+      initialConnections={initialConnections}
+      initialLayout={initialLayout}
+    />
+  );
 }
