@@ -11415,6 +11415,53 @@ html.auth-page {
   color: #9cffc4;
 }
 
+/* ── Company profile form extras ──
+   .auth-form only styles <input>; the profile editor adds a textarea (About
+   us) and a logo preview thumbnail. Match the input glass treatment so they
+   read as one cohesive cosmic form. */
+.auth-form textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #00aaff;
+  background: rgba(255, 255, 255, 0.08);
+  color: white;
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  min-height: 120px;
+  resize: vertical;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.auth-form textarea::placeholder {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.auth-form textarea:focus {
+  border-color: #00eaff;
+  box-shadow: 0 0 12px rgba(0, 234, 255, 0.55);
+}
+
+/* Pending submits set readOnly (not disabled) so focus isn't dropped. */
+.wizard-field textarea[readonly] {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.company-logo-preview {
+  margin-top: 10px;
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 1px solid rgba(0, 207, 255, 0.35);
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: 0 0 14px rgba(0, 207, 255, 0.18);
+}
+
 .back-home {
   position: fixed;
   top: 18px;

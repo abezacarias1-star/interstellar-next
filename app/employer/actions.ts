@@ -1,9 +1,20 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { validateCompanyInput, type CompanyField } from "@/lib/company";
-import { createCompany, hasCompanyMembership } from "@/lib/company.server";
+import {
+  validateCompanyInput,
+  validateCompanyProfileInput,
+  type CompanyField,
+  type CompanyProfileField,
+} from "@/lib/company";
+import {
+  createCompany,
+  fetchMyCompany,
+  hasCompanyMembership,
+  updateCompany,
+} from "@/lib/company.server";
 import { errorResult, type ErrorCode } from "@/lib/errors";
 import { saveCandidate, unsaveCandidate } from "@/lib/pipeline.server";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
@@ -106,4 +117,65 @@ export async function createCompanyAction(input: {
   // Outside the try block so the control-flow throw NEXT_REDIRECT uses to
   // navigate is never swallowed by the persist_failed handler.
   redirect("/employer/dashboard");
+}
+
+export type UpdateCompanyProfileResult =
+  | { ok: true }
+  | {
+      error: string;
+      code: ErrorCode;
+      /** Set for validation failures so the form can flag the exact input. */
+      field?: CompanyProfileField;
+    };
+
+/**
+ * Level 6: save edits to the signed-in employer's company profile. Validation
+ * runs in lib/company (pure, unit-tested); the company id is resolved
+ * server-side from the session (never trusted from the client), and RLS
+ * (companies_update_admin, migration 0012) is the real gate — only an admin of
+ * that company may write. revalidatePath refreshes the server-rendered page so
+ * the saved values show on the next render without a manual reload.
+ */
+export async function updateCompanyProfileAction(input: {
+  name: string;
+  industry: string;
+  website: string;
+  logoUrl: string;
+  description: string;
+}): Promise<UpdateCompanyProfileResult> {
+  const validated = validateCompanyProfileInput(input ?? {});
+  if (!validated.ok) {
+    return {
+      ...errorResult(null, "validation", validated.error),
+      field: validated.field,
+    };
+  }
+
+  const supabase = await getSupabaseServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return errorResult(null, "unauthenticated");
+
+  const company = await fetchMyCompany();
+  if (!company) {
+    return errorResult(
+      null,
+      "validation",
+      "We couldn't find a company on your account.",
+    );
+  }
+
+  try {
+    await updateCompany(company.id, validated.value);
+  } catch (err) {
+    return errorResult(
+      err,
+      "persist_failed",
+      "Couldn't save your company profile. Please try again.",
+    );
+  }
+
+  revalidatePath("/employer/company");
+  return { ok: true };
 }

@@ -1,4 +1,8 @@
-import type { ValidatedCompany } from "@/lib/company";
+import type {
+  CompanyProfile,
+  ValidatedCompany,
+  ValidatedCompanyProfile,
+} from "@/lib/company";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 // Supabase data layer for employer companies (companies + company_members,
@@ -66,4 +70,76 @@ export async function createCompany(
   }
 
   return companyId;
+}
+
+/**
+ * The company the signed-in employer belongs to, shaped for the profile page.
+ * Two-step on purpose: companies_select_authenticated (0012) lets any
+ * authenticated user read *any* company, so we first read the caller's own
+ * membership (RLS-scoped to their rows) to learn *which* company is theirs,
+ * then fetch that row. Returns null when there's no membership or on error —
+ * the (portal) gate already guarantees a membership for anyone reaching the
+ * page, so null here means a transient glitch, which the page renders softly.
+ */
+export async function fetchMyCompany(): Promise<CompanyProfile | null> {
+  const supabase = await getSupabaseServerClient();
+
+  const { data: memberships, error: membershipError } = await supabase
+    .from("company_members")
+    .select("company_id")
+    .limit(1);
+
+  if (membershipError) {
+    console.error("[company] membership lookup failed:", membershipError.message);
+    return null;
+  }
+
+  const companyId = memberships?.[0]?.company_id;
+  if (!companyId) return null;
+
+  const { data, error } = await supabase
+    .from("companies")
+    .select("id, name, industry, website, logo_url, description")
+    .eq("id", companyId)
+    .maybeSingle();
+
+  if (error) {
+    console.error("[company] profile fetch failed:", error.message);
+    return null;
+  }
+  if (!data) return null;
+
+  return {
+    id: data.id,
+    name: data.name,
+    industry: data.industry ?? "",
+    website: data.website,
+    logoUrl: data.logo_url,
+    description: data.description ?? "",
+  };
+}
+
+/**
+ * Persist edits to a company. Scoped by id, but RLS (companies_update_admin,
+ * 0012) is the real gate — only an admin of that company may write, so a
+ * non-admin (or a forged id) updates zero rows. Throws on error.
+ */
+export async function updateCompany(
+  companyId: string,
+  input: ValidatedCompanyProfile,
+): Promise<void> {
+  const supabase = await getSupabaseServerClient();
+
+  const { error } = await supabase
+    .from("companies")
+    .update({
+      name: input.name,
+      industry: input.industry,
+      website: input.website,
+      logo_url: input.logoUrl,
+      description: input.description,
+    })
+    .eq("id", companyId);
+
+  if (error) throw new Error(error.message);
 }

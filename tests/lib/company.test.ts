@@ -1,11 +1,15 @@
 import { describe, it, expect } from 'vitest'
 
 import {
+  COMPANY_DESCRIPTION_MAX,
+  COMPANY_INDUSTRY_MAX,
+  COMPANY_LOGO_URL_MAX,
   COMPANY_NAME_MAX,
   COMPANY_WEBSITE_MAX,
   MEMBER_TITLE_MAX,
   normalizeWebsite,
   validateCompanyInput,
+  validateCompanyProfileInput,
 } from '@/lib/company'
 
 describe('normalizeWebsite', () => {
@@ -104,5 +108,101 @@ describe('validateCompanyInput', () => {
       title: null,
     })
     expect(result).toMatchObject({ ok: false })
+  })
+})
+
+describe('validateCompanyProfileInput', () => {
+  it('accepts a complete submission, trimming and normalizing URLs', () => {
+    const result = validateCompanyProfileInput({
+      name: '  Acme Aerospace  ',
+      industry: ' Aerospace & Defense ',
+      website: 'acme.com',
+      logoUrl: 'cdn.acme.com/logo.png',
+      description: '  We build rockets.  ',
+    })
+    expect(result).toEqual({
+      ok: true,
+      value: {
+        name: 'Acme Aerospace',
+        industry: 'Aerospace & Defense',
+        website: 'https://acme.com/',
+        logoUrl: 'https://cdn.acme.com/logo.png',
+        description: 'We build rockets.',
+      },
+    })
+  })
+
+  it('requires a company name and names the failing field', () => {
+    expect(validateCompanyProfileInput({ name: '   ' })).toMatchObject({
+      ok: false,
+      field: 'name',
+    })
+  })
+
+  it('defaults optional fields ("" for text, null for URLs)', () => {
+    const result = validateCompanyProfileInput({ name: 'Acme' })
+    expect(result).toEqual({
+      ok: true,
+      value: {
+        name: 'Acme',
+        industry: '',
+        website: null,
+        logoUrl: null,
+        description: '',
+      },
+    })
+  })
+
+  it('rejects an invalid website and an invalid logo URL by field', () => {
+    expect(
+      validateCompanyProfileInput({ name: 'Acme', website: 'not a url' }),
+    ).toMatchObject({ ok: false, field: 'website' })
+    expect(
+      validateCompanyProfileInput({ name: 'Acme', logoUrl: 'javascript:alert(1)' }),
+    ).toMatchObject({ ok: false, field: 'logoUrl' })
+  })
+
+  it('enforces length limits on industry, logo URL, and description', () => {
+    expect(
+      validateCompanyProfileInput({
+        name: 'Acme',
+        industry: 'x'.repeat(COMPANY_INDUSTRY_MAX + 1),
+      }),
+    ).toMatchObject({ ok: false, field: 'industry' })
+    expect(
+      validateCompanyProfileInput({
+        name: 'Acme',
+        logoUrl: `https://acme.com/${'x'.repeat(COMPANY_LOGO_URL_MAX)}.png`,
+      }),
+    ).toMatchObject({ ok: false, field: 'logoUrl' })
+    expect(
+      validateCompanyProfileInput({
+        name: 'Acme',
+        description: 'x'.repeat(COMPANY_DESCRIPTION_MAX + 1),
+      }),
+    ).toMatchObject({ ok: false, field: 'description' })
+    // Name cap still enforced (shared with onboarding).
+    expect(
+      validateCompanyProfileInput({ name: 'x'.repeat(COMPANY_NAME_MAX + 1) }).ok,
+    ).toBe(false)
+    // Website cap still enforced.
+    expect(
+      validateCompanyProfileInput({
+        name: 'Acme',
+        website: `https://acme.com/${'x'.repeat(COMPANY_WEBSITE_MAX)}`,
+      }).ok,
+    ).toBe(false)
+  })
+
+  it('tolerates non-string junk without throwing', () => {
+    expect(
+      validateCompanyProfileInput({
+        name: 7,
+        industry: {},
+        website: [],
+        logoUrl: null,
+        description: false,
+      }),
+    ).toMatchObject({ ok: false })
   })
 })
