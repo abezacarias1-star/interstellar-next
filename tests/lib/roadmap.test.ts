@@ -30,7 +30,7 @@ describe('getRoadmapState', () => {
     const result = await getRoadmapState(USER_ID)
 
     expect(client.from).toHaveBeenCalledWith('roadmap_state')
-    const builder = client.buildersByTable.roadmap_state[0]
+    const builder = client.buildersByTable.roadmap_state![0]!
     expect(builder.calls.map((c) => c.method)).toEqual([
       'select',
       'eq',
@@ -91,7 +91,7 @@ describe('setRoadmapState', () => {
     const state = { 'p1': ['m1'] }
     await setRoadmapState(USER_ID, state)
 
-    const builder = client.buildersByTable.roadmap_state[0]
+    const builder = client.buildersByTable.roadmap_state![0]!
     const upsert = builder.calls.find((c) => c.method === 'upsert')!
     expect(upsert.args[0]).toEqual({ user_id: USER_ID, state })
     expect(upsert.args[1]).toEqual({ onConflict: 'user_id' })
@@ -129,7 +129,7 @@ describe('getCurrentUserRoadmapState', () => {
     const result = await getCurrentUserRoadmapState()
     expect(result).toEqual({ p: ['m'] })
 
-    const eq = client.buildersByTable.roadmap_state[0].calls.find(
+    const eq = client.buildersByTable.roadmap_state![0]!.calls.find(
       (c) => c.method === 'eq',
     )!
     expect(eq.args).toEqual(['user_id', USER_ID])

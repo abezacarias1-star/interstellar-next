@@ -78,17 +78,17 @@ describe('getResume', () => {
     expect(client.from).toHaveBeenCalledWith('resume_experience')
     expect(client.from).toHaveBeenCalledWith('resume_projects')
 
-    const expEq = client.buildersByTable.resume_experience[0].calls.find(
+    const expEq = client.buildersByTable.resume_experience![0]!.calls.find(
       (c) => c.method === 'eq',
     )!
     expect(expEq.args).toEqual(['user_id', USER_ID])
 
-    const expOrder = client.buildersByTable.resume_experience[0].calls.find(
+    const expOrder = client.buildersByTable.resume_experience![0]!.calls.find(
       (c) => c.method === 'order',
     )!
     expect(expOrder.args).toEqual(['order_index', { ascending: true }])
 
-    const projEq = client.buildersByTable.resume_projects[0].calls.find(
+    const projEq = client.buildersByTable.resume_projects![0]!.calls.find(
       (c) => c.method === 'eq',
     )!
     expect(projEq.args).toEqual(['user_id', USER_ID])
@@ -153,7 +153,7 @@ describe('getResume', () => {
     getSupabaseServerClient.mockResolvedValue(client)
 
     const result = await getResume(USER_ID)
-    expect(result?.experience[0].bullets).toEqual([])
+    expect(result?.experience[0]?.bullets).toEqual([])
   })
 })
 
@@ -171,7 +171,7 @@ describe('updateResume', () => {
       skills: ['Revit'],
     })
 
-    const builder = client.buildersByTable.resumes[0]
+    const builder = client.buildersByTable.resumes![0]!
     const update = builder.calls.find((c) => c.method === 'update')!
     expect(update.args[0]).toEqual({
       full_name: 'New Name',
@@ -230,12 +230,12 @@ describe('upsertExperience', () => {
       'resume_experience',
     ])
 
-    const deleteBuilder = client.buildersByTable.resume_experience[0]
+    const deleteBuilder = client.buildersByTable.resume_experience![0]!
     expect(deleteBuilder.calls.map((c) => c.method)).toContain('delete')
     const delEq = deleteBuilder.calls.find((c) => c.method === 'eq')!
     expect(delEq.args).toEqual(['user_id', USER_ID])
 
-    const insertBuilder = client.buildersByTable.resume_experience[1]
+    const insertBuilder = client.buildersByTable.resume_experience![1]!
     const insert = insertBuilder.calls.find((c) => c.method === 'insert')!
     const rows = insert.args[0] as Array<Record<string, unknown>>
     expect(rows).toHaveLength(2)
@@ -245,8 +245,8 @@ describe('upsertExperience', () => {
       expect(r.resume_id).toBe(RESUME_ID)
       expect(r.order_index).toBe(idx)
     })
-    expect(rows[0].title).toBe('A')
-    expect(rows[1].title).toBe('B')
+    expect(rows[0]!.title).toBe('A')
+    expect(rows[1]!.title).toBe('B')
   })
 
   it('skips the resume id lookup and insert when items array is empty', async () => {
@@ -259,7 +259,7 @@ describe('upsertExperience', () => {
 
     expect(client.fromCallOrder).toEqual(['resume_experience'])
     // the only operation should be the delete
-    const builder = client.buildersByTable.resume_experience[0]
+    const builder = client.buildersByTable.resume_experience![0]!
     expect(builder.calls.map((c) => c.method)).toEqual(['delete', 'eq'])
   })
 
@@ -331,7 +331,7 @@ describe('upsertProjects', () => {
       'resume_projects',
     ])
 
-    const insertBuilder = client.buildersByTable.resume_projects[1]
+    const insertBuilder = client.buildersByTable.resume_projects![1]!
     const insert = insertBuilder.calls.find((c) => c.method === 'insert')!
     const rows = insert.args[0] as Array<Record<string, unknown>>
     expect(rows).toHaveLength(2)
@@ -379,7 +379,7 @@ describe('getCurrentUserResume', () => {
     const result = await getCurrentUserResume()
     expect(result?.fullName).toBe('Sam Doe')
 
-    const eq = client.buildersByTable.resumes[0].calls.find(
+    const eq = client.buildersByTable.resumes![0]!.calls.find(
       (c) => c.method === 'eq',
     )!
     expect(eq.args).toEqual(['user_id', USER_ID])

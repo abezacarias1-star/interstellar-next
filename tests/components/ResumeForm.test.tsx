@@ -91,10 +91,10 @@ describe('ResumeForm — experience entries', () => {
     )
     expect(removeButtons).toHaveLength(2)
 
-    await user.click(removeButtons[0])
+    await user.click(removeButtons[0]!)
     const lastArg = onChange.mock.calls[onChange.mock.calls.length - 1]![0]
     expect(lastArg.experience).toHaveLength(1)
-    expect(lastArg.experience[0].title).toBe('B')
+    expect(lastArg.experience[0]!.title).toBe('B')
   })
 
   it('replaces with a single empty entry when the last experience is removed', async () => {
@@ -112,7 +112,7 @@ describe('ResumeForm — experience entries', () => {
 
     const lastArg = onChange.mock.calls[onChange.mock.calls.length - 1]![0]
     expect(lastArg.experience).toHaveLength(1)
-    expect(lastArg.experience[0].title).toBe('')
+    expect(lastArg.experience[0]!.title).toBe('')
   })
 
   it('updates a bullets textarea by splitting on newlines', () => {
@@ -127,7 +127,7 @@ describe('ResumeForm — experience entries', () => {
     fireEvent.change(desc, { target: { value: 'first\nsecond' } })
 
     const lastArg = onChange.mock.calls[onChange.mock.calls.length - 1]![0]
-    expect(lastArg.experience[0].bullets).toEqual(['first', 'second'])
+    expect(lastArg.experience[0]!.bullets).toEqual(['first', 'second'])
   })
 })
 
@@ -157,7 +157,7 @@ describe('ResumeForm — projects', () => {
 
     const lastArg = onChange.mock.calls[onChange.mock.calls.length - 1]![0]
     expect(lastArg.projects).toHaveLength(1)
-    expect(lastArg.projects[0].name).toBe('')
+    expect(lastArg.projects[0]!.name).toBe('')
   })
 })
 

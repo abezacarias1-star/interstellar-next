@@ -43,7 +43,7 @@ describe('listInternships', () => {
     const result = await listInternships()
 
     expect(client.from).toHaveBeenCalledWith('internships')
-    const builder = client.buildersByTable.internships[0]
+    const builder = client.buildersByTable.internships![0]!
     const order = builder.calls.find((c) => c.method === 'order')!
     expect(order.args).toEqual(['posted', { ascending: false }])
 
@@ -70,7 +70,7 @@ describe('listInternships', () => {
     getSupabaseServerClient.mockResolvedValue(client)
 
     await listInternships()
-    const builder = client.buildersByTable.internships[0]
+    const builder = client.buildersByTable.internships![0]!
     expect(builder.calls.some((c) => c.method === 'eq')).toBe(false)
     expect(builder.calls.some((c) => c.method === 'or')).toBe(false)
   })
@@ -83,7 +83,7 @@ describe('listInternships', () => {
 
     await listInternships({ category: 'software' })
 
-    const builder = client.buildersByTable.internships[0]
+    const builder = client.buildersByTable.internships![0]!
     const eq = builder.calls.find((c) => c.method === 'eq')!
     expect(eq.args).toEqual(['category', 'software'])
   })
@@ -96,7 +96,7 @@ describe('listInternships', () => {
 
     await listInternships({ search: 'react' })
 
-    const builder = client.buildersByTable.internships[0]
+    const builder = client.buildersByTable.internships![0]!
     const or = builder.calls.find((c) => c.method === 'or')!
     expect(or.args[0]).toBe(
       'company_name.ilike.%react%,role_title.ilike.%react%,description.ilike.%react%',
@@ -111,7 +111,7 @@ describe('listInternships', () => {
 
     await listInternships({ search: 'a%b,c(d)e' })
 
-    const builder = client.buildersByTable.internships[0]
+    const builder = client.buildersByTable.internships![0]!
     const or = builder.calls.find((c) => c.method === 'or')!
     expect(or.args[0]).toBe(
       'company_name.ilike.%abcde%,role_title.ilike.%abcde%,description.ilike.%abcde%',
@@ -126,7 +126,7 @@ describe('listInternships', () => {
 
     await listInternships({ search: '   ' })
 
-    const builder = client.buildersByTable.internships[0]
+    const builder = client.buildersByTable.internships![0]!
     expect(builder.calls.some((c) => c.method === 'or')).toBe(false)
   })
 
@@ -157,10 +157,10 @@ describe('listInternships', () => {
     getSupabaseServerClient.mockResolvedValue(client)
 
     const [item] = await listInternships()
-    expect(item.requiredSkills).toEqual([])
-    expect(item.majorMatch).toEqual([])
-    expect(item.tags).toEqual([])
-    expect(item.posted).toBe('')
+    expect(item!.requiredSkills).toEqual([])
+    expect(item!.majorMatch).toEqual([])
+    expect(item!.tags).toEqual([])
+    expect(item!.posted).toBe('')
   })
 })
 

@@ -46,7 +46,7 @@ describe('getProfile', () => {
     const result = await getProfile(USER_ID)
 
     expect(client.from).toHaveBeenCalledWith('profiles')
-    const builder = client.buildersByTable.profiles[0]
+    const builder = client.buildersByTable.profiles![0]!
     expect(builder.calls.map((c) => c.method)).toEqual([
       'select',
       'eq',
@@ -124,7 +124,7 @@ describe('updateProfile', () => {
       technicalSkills: [{ name: 'Revit', level: 4 }],
     })
 
-    const builder = client.buildersByTable.profiles[0]
+    const builder = client.buildersByTable.profiles![0]!
     const update = builder.calls.find((c) => c.method === 'update')
     expect(update).toBeDefined()
     expect(update!.args[0]).toEqual({
@@ -139,7 +139,7 @@ describe('updateProfile', () => {
     expect(eq.args).toEqual(['id', USER_ID])
 
     // chain ends in .single()
-    expect(builder.calls[builder.calls.length - 1].method).toBe('single')
+    expect(builder.calls[builder.calls.length - 1]!.method).toBe('single')
   })
 
   it('omits unchanged fields from the update payload', async () => {
@@ -150,7 +150,7 @@ describe('updateProfile', () => {
 
     await updateProfile(USER_ID, { bio: 'new bio' })
 
-    const update = client.buildersByTable.profiles[0].calls.find(
+    const update = client.buildersByTable.profiles![0]!.calls.find(
       (c) => c.method === 'update',
     )!
     expect(update.args[0]).toEqual({ bio: 'new bio' })
@@ -189,7 +189,7 @@ describe('getCurrentUserProfile', () => {
     const result = await getCurrentUserProfile()
     expect(result?.name).toBe('Alex')
 
-    const eq = client.buildersByTable.profiles[0].calls.find(
+    const eq = client.buildersByTable.profiles![0]!.calls.find(
       (c) => c.method === 'eq',
     )!
     expect(eq.args).toEqual(['id', USER_ID])
