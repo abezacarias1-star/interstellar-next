@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 
 import TopNav from "@/components/nav/TopNav";
 import MissionControl from "@/components/resources/MissionControl";
 import ResourceCard from "@/components/resources/ResourceCard";
 import { RESOURCES, type ResourceCategory } from "@/lib/resources";
 import type { ResolvedRoadmap } from "@/lib/roadmap.definitions";
-import { initStarfield } from "@/lib/starfield";
 
 type CategoryFilter = "all" | ResourceCategory;
 
@@ -34,16 +33,6 @@ export default function ResourcesClient({
   );
   const [highlightCategory] = useState<ResourceCategory | null>(initialCategory);
 
-  const cleanupRef = useRef<(() => void) | null>(null);
-
-  useEffect(() => {
-    cleanupRef.current = initStarfield();
-    return () => {
-      cleanupRef.current?.();
-      cleanupRef.current = null;
-    };
-  }, []);
-
   const matches = useMemo(() => {
     const q = search.trim().toLowerCase();
     return RESOURCES.filter((r) => {
@@ -67,8 +56,6 @@ export default function ResourcesClient({
 
   return (
     <>
-      <canvas id="starfield" />
-
       <div className="page-shell">
         <TopNav />
 

@@ -14,7 +14,6 @@ import {
   type Project,
 } from "@/lib/profile";
 import type { SavedSkillGapAnalysis } from "@/lib/skill-gap";
-import { initStarfield } from "@/lib/starfield";
 import { uploadProfileImage, uploadProjectCover } from "@/lib/storage";
 
 import { updateProfileAction } from "./actions";
@@ -72,20 +71,11 @@ export default function ProfileClient({
   const [isUploadingAvatar, startAvatarUpload] = useTransition();
   const [isUploadingBanner, startBannerUpload] = useTransition();
 
-  const cleanupRef = useRef<(() => void) | null>(null);
   // When a strength-step is clicked we may need to switch into edit mode
   // first; React's commit phase happens before we can scroll/focus the
   // matching field, so we stash the target id here and let a useEffect
   // pick it up once `isEditing` flips to true.
   const pendingScrollIdRef = useRef<string | null>(null);
-
-  useEffect(() => {
-    cleanupRef.current = initStarfield();
-    return () => {
-      cleanupRef.current?.();
-      cleanupRef.current = null;
-    };
-  }, []);
 
   useEffect(() => {
     if (!isEditing) return;
@@ -272,7 +262,6 @@ export default function ProfileClient({
 
   return (
     <>
-      <canvas id="starfield" />
 
       <div className="page-shell">
         <main className="page-content profile-page-content">
@@ -519,7 +508,6 @@ export default function ProfileClient({
 export function ProfileLoadingFallback() {
   return (
     <>
-      <canvas id="starfield" />
       <div className="page-shell">
         <main className="page-content profile-page-content">
           <div
@@ -567,7 +555,6 @@ export function ProfileLoadingFallback() {
 export function ProfileEmptyState() {
   return (
     <>
-      <canvas id="starfield" />
       <div className="page-shell">
         <main className="page-content profile-page-content">
           <div className="profile-empty-state content-panel" role="alert">

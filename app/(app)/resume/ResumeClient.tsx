@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useRef, useState, useTransition } from "react";
 
 import LivePreview from "@/components/resume/LivePreview";
 import ResumeForm from "@/components/resume/ResumeForm";
@@ -15,7 +15,6 @@ import {
   type ResumeData,
   type ResumeTemplate,
 } from "@/lib/resume";
-import { initStarfield } from "@/lib/starfield";
 import type { StellaMessage } from "@/lib/stella";
 import {
   parseUploadedResumeData,
@@ -84,16 +83,6 @@ export default function ResumeClient({
   const [lastUploadedFile, setLastUploadedFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const { start: startStream, abort: abortStream } = useStreamingText();
-
-  const cleanupRef = useRef<(() => void) | null>(null);
-
-  useEffect(() => {
-    cleanupRef.current = initStarfield();
-    return () => {
-      cleanupRef.current?.();
-      cleanupRef.current = null;
-    };
-  }, []);
 
   const canDownload = hasMinimalContent(data);
 
@@ -213,7 +202,6 @@ export default function ResumeClient({
 
   return (
     <>
-      <canvas id="starfield" />
 
       <div className="page-shell">
         <main className="page-content">
@@ -742,7 +730,6 @@ export default function ResumeClient({
 export function ResumeLoadingFallback() {
   return (
     <>
-      <canvas id="starfield" />
       <div className="page-shell">
         <main className="page-content">
           <div

@@ -2,23 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
 import TopNav from "@/components/nav/TopNav";
-import { initStarfield } from "@/lib/starfield";
 
 export default function HomePage() {
   const router = useRouter();
   const [searchTerm, setSearchTerm] = useState("");
-  const cleanupRef = useRef<(() => void) | null>(null);
-
-  useEffect(() => {
-    cleanupRef.current = initStarfield();
-    return () => {
-      cleanupRef.current?.();
-      cleanupRef.current = null;
-    };
-  }, []);
 
   const goToExploreSearch = () => {
     const term = searchTerm.trim();
@@ -31,8 +21,6 @@ export default function HomePage() {
 
   return (
     <>
-      <canvas id="starfield" />
-
       <div className="page-shell">
         <TopNav />
 

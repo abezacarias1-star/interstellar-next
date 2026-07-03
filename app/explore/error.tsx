@@ -14,7 +14,6 @@ export default function ExploreError({
 }) {
   return (
     <>
-      <canvas id="starfield" />
       <div className="page-shell">
         <TopNav />
         <main className="page-content flex min-h-[70vh] items-center justify-center px-4">

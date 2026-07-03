@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
+import Starfield from "@/components/ui/Starfield";
 import "./globals.css";
 
 // Typography pairing: Inter carries all body/UI text (--font-sans), while
@@ -40,7 +41,10 @@ export default function RootLayout({
           referrerPolicy="no-referrer"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <Starfield />
+        {children}
+      </body>
     </html>
   );
 }

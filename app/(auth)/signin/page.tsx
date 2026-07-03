@@ -1,26 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 
 import { signIn } from "@/app/(auth)/actions";
 import Button from "@/components/ui/Button";
-import { initStarfield } from "@/lib/starfield";
 
 export default function SignInPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [isPending, startTransition] = useTransition();
-  const cleanupRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     document.documentElement.classList.add("auth-page");
     document.body.classList.add("auth-page");
-    cleanupRef.current = initStarfield();
     return () => {
-      cleanupRef.current?.();
-      cleanupRef.current = null;
       document.documentElement.classList.remove("auth-page");
       document.body.classList.remove("auth-page");
     };
@@ -41,8 +36,6 @@ export default function SignInPage() {
 
   return (
     <>
-      <canvas id="starfield" />
-
       <Link href="/" className="back-home">
         ← Back
       </Link>

@@ -9,7 +9,6 @@ const shimmer = "animate-pulse rounded bg-white/10";
 export default function ResourcesLoading() {
   return (
     <>
-      <canvas id="starfield" />
       <div className="page-shell">
         <TopNav />
         <main

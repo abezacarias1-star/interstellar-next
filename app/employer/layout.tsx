@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 
-import EmployerStarfield from "@/components/employer/EmployerStarfield";
 import EmployerTopNav from "@/components/employer/EmployerTopNav";
 import { getSessionAccountType } from "@/lib/account.server";
 
@@ -27,7 +26,6 @@ export default async function EmployerLayout({
 
   return (
     <>
-      <EmployerStarfield />
       <div className="page-shell">
         <EmployerTopNav />
         {children}

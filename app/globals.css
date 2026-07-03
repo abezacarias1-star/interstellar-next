@@ -115,11 +115,12 @@ h2 {
   background: rgba(148, 163, 184, 0.4);
 }
 
-/* ===== Starfield (non-OrbitUnity pages) ===== */
+/* ===== Starfield (single app-wide canvas, mounted in the root layout) ===== */
 #starfield {
   position: fixed;
   inset: 0;
   z-index: 0;
+  pointer-events: none;
 }
 
 /* ===== Legacy Homepage Overlay Support ===== */

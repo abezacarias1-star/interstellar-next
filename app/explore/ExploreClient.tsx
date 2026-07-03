@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import InternshipCard from "@/components/explore/InternshipCard";
 import TopNav from "@/components/nav/TopNav";
@@ -10,7 +10,6 @@ import {
   type Internship,
 } from "@/lib/internships";
 import type { ProfileDb } from "@/lib/profile";
-import { initStarfield } from "@/lib/starfield";
 
 type SortKey = "match" | "exclusive" | "az" | "newest";
 
@@ -89,17 +88,6 @@ export default function ExploreClient({
   const [searchInput, setSearchInput] = useState<string>("");
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [selected, setSelected] = useState<Internship | null>(null);
-
-  const cleanupRef = useRef<(() => void) | null>(null);
-
-  // Starfield
-  useEffect(() => {
-    cleanupRef.current = initStarfield();
-    return () => {
-      cleanupRef.current?.();
-      cleanupRef.current = null;
-    };
-  }, []);
 
   // URL params on mount.
   useEffect(() => {
@@ -181,8 +169,6 @@ export default function ExploreClient({
 
   return (
     <>
-      <canvas id="starfield" />
-
       <div className="page-shell">
         <TopNav />
 
@@ -366,7 +352,6 @@ export default function ExploreClient({
 export function ExploreLoadingFallback() {
   return (
     <>
-      <canvas id="starfield" />
       <div className="page-shell">
         <TopNav />
         <main className="page-content">
