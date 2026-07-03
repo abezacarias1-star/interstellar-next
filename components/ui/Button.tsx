@@ -17,34 +17,33 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const base = [
   "inline-flex items-center justify-center gap-2",
-  "rounded-[10px] font-semibold tracking-tight select-none",
-  "transition-[transform,box-shadow,opacity,background-color,border-color]",
+  "rounded-[var(--radius-sm)] font-medium tracking-tight select-none",
+  "transition-[transform,opacity,background-color,border-color,color]",
   "duration-200 ease-out",
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00cfff]",
-  "focus-visible:ring-offset-2 focus-visible:ring-offset-[#010d17]",
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-ring)]",
+  "focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]",
   "disabled:cursor-not-allowed disabled:opacity-60",
   "disabled:translate-y-0 disabled:shadow-none",
 ].join(" ");
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary: [
-    "text-white border border-transparent",
-    "bg-gradient-to-tr from-[#00aaff] to-[#00eaff]",
-    "shadow-[0_0_0_rgba(0,170,255,0)]",
-    "enabled:hover:-translate-y-0.5",
-    "enabled:hover:shadow-[0_8px_20px_rgba(0,170,255,0.32)]",
-    "enabled:active:translate-y-0",
+    "text-[var(--color-on-accent)] border border-transparent",
+    "bg-[var(--color-accent)]",
+    "enabled:hover:bg-[var(--color-accent-hover)]",
+    "enabled:hover:-translate-y-px",
+    "enabled:active:translate-y-0 enabled:active:bg-[var(--color-accent-active)]",
   ].join(" "),
   secondary: [
-    "text-[#cfeeff] border border-[rgba(0,207,255,0.4)]",
-    "bg-[rgba(0,207,255,0.08)]",
-    "enabled:hover:bg-[rgba(0,207,255,0.16)]",
-    "enabled:hover:border-[rgba(0,207,255,0.65)]",
+    "text-[var(--color-text)] border border-[var(--color-border)]",
+    "bg-[var(--color-surface-2)]",
+    "enabled:hover:bg-[var(--color-surface-3)]",
+    "enabled:hover:border-[var(--color-border-strong)]",
   ].join(" "),
   ghost: [
-    "text-[#9bd5ff] border border-transparent bg-transparent",
-    "enabled:hover:bg-[rgba(0,207,255,0.08)]",
-    "enabled:hover:text-white",
+    "text-[var(--color-text-secondary)] border border-transparent bg-transparent",
+    "enabled:hover:bg-[var(--color-accent-muted)]",
+    "enabled:hover:text-[var(--color-text)]",
   ].join(" "),
 };
 

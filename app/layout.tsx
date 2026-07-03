@@ -1,14 +1,20 @@
 import type { Metadata } from "next";
-import { Space_Grotesk } from "next/font/google";
+import { Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
-// The entire design system types in Space Grotesk (300–700), matching the
-// old build's Google Fonts link. next/font self-hosts it (no render-blocking
-// request, no FOUT) and exposes it as --font-space-grotesk, which
-// globals.css references in every font-family stack.
+// Typography pairing: Inter carries all body/UI text (--font-sans), while
+// Space Grotesk is reserved for display headlines (--font-display). Both are
+// self-hosted via next/font (no render-blocking request, no FOUT).
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["500", "600", "700"],
   variable: "--font-space-grotesk",
   display: "swap",
 });
@@ -24,7 +30,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={spaceGrotesk.variable}>
+    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable}`}>
       <head>
         <link
           rel="stylesheet"
