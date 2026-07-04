@@ -1,5 +1,6 @@
 "use client";
 
+import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -31,7 +32,7 @@ export default function EmployerTopNav() {
         onClick={closeMenu}
       >
         Intern<span>Stellar</span>
-        <span className="ml-2 align-middle text-[0.58rem] font-semibold uppercase tracking-[3px] opacity-70">
+        <span className="ml-2 align-middle font-sans text-[0.6875rem] font-medium text-[var(--color-text-muted)]">
           Employers
         </span>
       </Link>
@@ -44,10 +45,11 @@ export default function EmployerTopNav() {
         aria-controls="employerNavLinks"
         onClick={() => setMenuOpen((open) => !open)}
       >
-        <i
-          className={`fas ${menuOpen ? "fa-xmark" : "fa-bars"}`}
-          aria-hidden="true"
-        />
+        {menuOpen ? (
+          <X size={20} strokeWidth={1.75} aria-hidden="true" />
+        ) : (
+          <Menu size={20} strokeWidth={1.75} aria-hidden="true" />
+        )}
       </button>
 
       <div className="nav-links" id="employerNavLinks">

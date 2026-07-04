@@ -1,5 +1,6 @@
 "use client";
 
+import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -37,10 +38,11 @@ export default function TopNav() {
         aria-controls="primaryNavLinks"
         onClick={() => setMenuOpen((open) => !open)}
       >
-        <i
-          className={`fas ${menuOpen ? "fa-xmark" : "fa-bars"}`}
-          aria-hidden="true"
-        />
+        {menuOpen ? (
+          <X size={20} strokeWidth={1.75} aria-hidden="true" />
+        ) : (
+          <Menu size={20} strokeWidth={1.75} aria-hidden="true" />
+        )}
       </button>
 
       <div className="nav-links" id="primaryNavLinks">

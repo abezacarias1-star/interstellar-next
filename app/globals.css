@@ -149,99 +149,56 @@ header {
   pointer-events: auto;
 }
 
-.center-container {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 85%;
-  max-width: 1100px;
-  transform: translate(-50%, -50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 28px;
-  pointer-events: auto;
-}
-
-.center-title {
-  font-size: 52px;
-  margin-bottom: 28px;
-  text-align: center;
-  font-weight: bold;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.15) 0%,
-    rgba(255, 255, 255, 0.9) 50%,
-    rgba(255, 255, 255, 0.15) 100%
-  );
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  text-shadow:
-    0 0 8px rgba(255, 255, 255, 0.6),
-    0 0 16px rgba(255, 255, 255, 0.4),
-    0 0 22px rgba(255, 255, 255, 0.3);
-  transform: translateZ(0);
-}
-/* `shinePulse` keyframes removed — `.center-title` is unused in the React
-   tree (legacy class from the Vite-era home page). The infinite background
-   sweep was running on every page that imported globals.css. */
+/* `.center-container`, `.center-title`, and the `shinePulse` keyframes are
+   gone — legacy Vite-era homepage classes with no remaining usage in the
+   React tree. */
 
 /* ===== Shared Buttons ===== */
+/* Quiet by default; only reveals its danger tint on hover so the chrome
+   stays calm. Class name is asserted by tests — keep it. */
 .logout-btn {
-  padding: 7px 16px;
-  border: 1px solid rgba(255, 80, 80, 0.3);
-  border-radius: 999px;
-  background: rgba(255, 80, 80, 0.1);
-  color: rgba(255, 190, 190, 0.8);
+  padding: 6px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
   cursor: pointer;
-  font-size: 0.68rem;
-  font-weight: 300;
+  font-size: 0.8125rem;
+  font-weight: 500;
   font-family: inherit;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+  transition:
+    background var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out),
+    color var(--duration-base) var(--ease-out);
 }
 
 .logout-btn:hover {
-  background: rgba(255, 80, 80, 0.22);
-  border-color: rgba(255, 80, 80, 0.55);
-  color: rgba(255, 210, 210, 0.95);
+  background: var(--color-danger-muted);
+  border-color: rgba(248, 113, 113, 0.25);
+  color: var(--color-danger);
 }
 
-/* Signed-out counterpart to .logout-btn (rendered by AuthButton). Same
-   capsule geometry so the nav doesn't shift when the state flips, but in
-   the brand cyan and a heavier weight — it's the primary CTA for visitors. */
+/* Signed-out counterpart to .logout-btn (rendered by AuthButton) — the
+   primary CTA for visitors, so it's the one solid-accent element in the nav. */
 .login-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 7px 16px;
-  border: 1px solid rgba(65, 135, 255, 0.35);
-  border-radius: 999px;
-  background: rgba(65, 135, 255, 0.08);
-  color: rgba(65, 135, 255, 0.92);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
   cursor: pointer;
-  font-size: 0.68rem;
-  font-weight: 600;
+  font-size: 0.8125rem;
+  font-weight: 500;
   font-family: inherit;
-  text-transform: uppercase;
   text-decoration: none;
-  letter-spacing: 2px;
-  transition:
-    background 0.22s ease,
-    border-color 0.22s ease,
-    color 0.22s ease,
-    box-shadow 0.22s ease;
+  transition: background var(--duration-base) var(--ease-out);
 }
 
 .login-btn:hover {
-  background: rgba(65, 135, 255, 0.16);
-  border-color: rgba(65, 135, 255, 0.65);
-  color: rgba(190, 244, 255, 1);
-  box-shadow:
-    0 0 14px rgba(65, 135, 255, 0.35),
-    0 0 32px rgba(65, 135, 255, 0.14);
+  background: var(--color-accent-hover);
 }
 
 /* ===== Shared Search ===== */
@@ -258,39 +215,43 @@ header {
 .search-container input {
   width: min(560px, 100%);
   padding: 14px 16px;
-  border-radius: 12px;
-  border: 1px solid rgba(65, 135, 255, 0.35);
-  background: rgba(255, 255, 255, 0.08);
-  color: white;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+  color: var(--color-text);
   font-size: 1rem;
+  font-family: inherit;
   outline: none;
   box-sizing: border-box;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
 }
 
 .search-container input::placeholder {
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--color-text-muted);
 }
 
 .search-container input:focus {
-  border-color: var(--color-accent);
-  box-shadow: 0 0 14px rgba(65, 135, 255, 0.24);
+  border-color: var(--color-accent-border);
+  box-shadow: 0 0 0 3px rgba(65, 135, 255, 0.15);
 }
 
 .search-container button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 13px 18px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   border: none;
-  background: linear-gradient(45deg, var(--color-accent-active), var(--color-accent-hover));
-  color: white;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
   cursor: pointer;
   font-size: 1rem;
-  transition: transform 0.2s ease, box-shadow 0.25s ease;
+  transition: background var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out);
 }
 
 .search-container button:hover {
+  background: var(--color-accent-hover);
   transform: translateY(-1px);
-  box-shadow: 0 8px 18px rgba(65, 135, 255, 0.22);
 }
 
 /* ===== Shared Category Buttons ===== */
@@ -312,76 +273,33 @@ header {
   padding: 24px 18px;
   text-align: center;
   text-decoration: none;
-  color: white;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(65, 135, 255, 0.14);
-  transition: transform 0.2s ease, box-shadow 0.25s ease, background 0.2s ease;
+  color: var(--color-text);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-1);
+  border: 1px solid var(--color-border);
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out),
+    background var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
 }
 
 .category-btn:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
-  background: rgba(255, 255, 255, 0.08);
+  transform: translateY(-2px);
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-2);
+  box-shadow: var(--shadow-md);
 }
 
-.category-btn i {
-  font-size: 1.8rem;
+.category-btn i,
+.category-btn svg {
+  font-size: 1.6rem;
   color: var(--color-accent);
 }
 
 .category-btn span {
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-/* ===== Legacy Signup Container Support ===== */
-.signup-container {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 350px;
-  transform: translate(-50%, -50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-  pointer-events: auto;
-}
-
-.signup-title {
-  font-size: 32px;
-  color: white;
-  margin-bottom: 15px;
-  text-align: center;
-}
-
-.signup-container input {
-  width: 100%;
-  padding: 12px;
-  font-size: 16px;
-  border-radius: 8px;
-  border: none;
-  outline: none;
-  background: rgba(255, 255, 255, 0.07);
-  color: white;
-  box-sizing: border-box;
-}
-
-.signup-container button {
-  padding: 12px;
-  font-size: 16px;
-  font-weight: bold;
-  color: black;
-  background: rgba(65, 135, 255, 0.35);
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: 0.3s;
-}
-
-.signup-container button:hover {
-  background: rgba(65, 135, 255, 0.6);
+  font-size: 0.95rem;
+  font-weight: 500;
 }
 
 /* ===== Shared Page Layout ===== */
@@ -393,34 +311,34 @@ header {
   overflow: visible;
 }
 
-/* ── Floating Capsule Nav ── */
+/* ── Top navigation bar ──
+   Full-width slim bar pinned to the top: translucent bg + blur (one of the
+   few sanctioned backdrop-filter uses), hairline bottom border, quiet links
+   with an accent underline for the active route. */
 .top-nav {
   position: fixed;
-  top: 20px;
-  left: 50%;
-  transform: translateX(-50%);
+  top: 0;
+  left: 0;
+  right: 0;
   z-index: 9000;
-  width: 90%;
-  max-width: 1200px;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  padding: 10px 20px;
-  background: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(15px);
-  -webkit-backdrop-filter: blur(15px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 50px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  height: 60px;
+  padding: 0 clamp(16px, 4vw, 40px);
+  background: rgba(5, 8, 16, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .brand-logo {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: white;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-text);
   text-decoration: none;
-  letter-spacing: 0.5px;
-  animation: logoPulse 5s ease-in-out infinite;
+  letter-spacing: -0.01em;
   justify-self: start;
 }
 
@@ -436,30 +354,26 @@ header {
   display: none;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #eaf7ff;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
   font-size: 1.1rem;
   cursor: pointer;
   justify-self: end;
-  transition: background 0.2s ease, border-color 0.2s ease;
+  transition: background var(--duration-base) var(--ease-out), border-color var(--duration-base) var(--ease-out), color var(--duration-base) var(--ease-out);
 }
 
 .mobile-menu-toggle:hover {
-  background: rgba(65, 135, 255, 0.14);
-  border-color: rgba(65, 135, 255, 0.5);
+  background: var(--color-surface-2);
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
 }
 
 .brand-logo span {
   color: var(--color-accent);
-}
-
-@keyframes logoPulse {
-  0%, 100% { text-shadow: none; }
-  50%       { text-shadow: 0 0 18px rgba(65, 135, 255, 0.17), 0 0 48px rgba(65, 135, 255, 0.1); }
 }
 
 .nav-links {
@@ -470,21 +384,34 @@ header {
 }
 
 .nav-links a {
-  color: rgba(255, 255, 255, 0.62);
+  position: relative;
+  color: var(--color-text-secondary);
   text-decoration: none;
-  padding: 8px 16px;
-  border-radius: 999px;
-  font-size: 0.68rem;
-  font-weight: 300;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  transition: color 0.22s ease, background 0.22s ease;
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: color var(--duration-base) var(--ease-out), background var(--duration-base) var(--ease-out);
 }
 
-.nav-links a:hover,
+.nav-links a:hover {
+  color: var(--color-text);
+  background: rgba(255, 255, 255, 0.05);
+}
+
 .nav-links a.active {
-  color: rgba(255, 255, 255, 0.95);
-  background: rgba(255, 255, 255, 0.09);
+  color: var(--color-text);
+}
+
+.nav-links a.active::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-accent);
 }
 
 /* Auth controls in the capsule nav. The nav is a 1fr/auto/1fr grid and grid
@@ -506,63 +433,51 @@ header {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  color: rgba(234, 247, 255, 0.85);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+  color: var(--color-text-secondary);
   font-family: inherit;
-  font-size: 0.66rem;
+  font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 1px;
   cursor: pointer;
   transition:
-    border-color 0.22s ease,
-    background 0.22s ease,
-    box-shadow 0.22s ease,
-    color 0.22s ease;
+    border-color var(--duration-base) var(--ease-out),
+    background var(--duration-base) var(--ease-out),
+    color var(--duration-base) var(--ease-out);
 }
 
 .profile-avatar:hover,
 .profile-avatar[aria-expanded="true"] {
-  border-color: rgba(65, 135, 255, 0.5);
-  background: rgba(65, 135, 255, 0.1);
-  color: #fff;
-  box-shadow:
-    0 0 14px rgba(65, 135, 255, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  border-color: var(--color-accent-border);
+  background: var(--color-accent-muted);
+  color: var(--color-text);
 }
 
 .profile-dropdown {
   position: absolute;
-  top: calc(100% + 12px);
+  top: calc(100% + 10px);
   right: 0;
   min-width: 215px;
   padding: 8px;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(8, 16, 30, 0.78);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  box-shadow:
-    0 18px 44px rgba(0, 0, 0, 0.5),
-    0 1px 0 rgba(255, 255, 255, 0.05) inset;
-  animation: profileMenuIn 0.16s ease both;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+  box-shadow: var(--shadow-lg);
+  animation: profileMenuIn 0.16s var(--ease-out) both;
 }
 
 .profile-dropdown-id {
   margin-bottom: 4px;
   padding: 8px 12px 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  font-size: 0.62rem;
-  letter-spacing: 1px;
-  color: rgba(255, 255, 255, 0.45);
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -573,19 +488,20 @@ header {
   align-items: center;
   gap: 10px;
   padding: 9px 12px;
-  border-radius: 10px;
-  color: rgba(255, 255, 255, 0.68);
+  border-radius: var(--radius-xs);
+  color: var(--color-text-secondary);
   text-decoration: none;
-  font-size: 0.7rem;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-  transition: color 0.18s ease, background 0.18s ease;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: color var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out);
 }
 
-.profile-dropdown-link i {
-  width: 14px;
+.profile-dropdown-link i,
+.profile-dropdown-link svg {
+  width: 15px;
   text-align: center;
-  color: rgba(65, 135, 255, 0.55);
+  color: var(--color-accent);
+  opacity: 0.8;
 }
 
 .profile-dropdown-link:hover {
@@ -628,25 +544,26 @@ header {
 }
 
 .page-hero h1 {
-  font-size: 2.5rem;
-  margin-bottom: 12px;
+  font-size: clamp(2.25rem, 1.7rem + 2vw, 3rem);
+  font-weight: 600;
+  line-height: 1.1;
+  margin-bottom: 14px;
 }
 
 .page-hero p {
-  max-width: 720px;
+  max-width: 640px;
   margin: 0 auto;
-  color: rgba(255, 255, 255, 0.82);
-  font-size: 1.04rem;
+  color: var(--color-text-secondary);
+  font-size: 1.0625rem;
   line-height: 1.6;
 }
 
 .content-panel {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(65, 135, 255, 0.14);
-  border-radius: 18px;
+  background: rgba(10, 15, 30, 0.85);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
   padding: 24px;
-  box-shadow: 0 0 24px rgba(0, 0, 0, 0.18);
-  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-sm);
 }
 
 .card-grid {
@@ -656,24 +573,29 @@ header {
 }
 
 .info-card {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 16px;
-  padding: 20px;
+  background: rgba(10, 15, 30, 0.8);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 22px;
   min-height: 150px;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  transition: border-color var(--duration-base) var(--ease-out);
+}
+
+.info-card:hover {
+  border-color: var(--color-border-strong);
 }
 
 .info-card h3 {
   margin-top: 0;
   margin-bottom: 10px;
-  font-size: 1.15rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
 }
 
 .info-card p {
   margin: 0;
-  color: rgba(255, 255, 255, 0.78);
+  color: var(--color-text-secondary);
+  font-size: 0.9375rem;
   line-height: 1.55;
 }
 
@@ -692,17 +614,21 @@ header {
 
 /* ===== Homepage ===== */
 .home-hero {
-  padding-top: 20px;
-  margin-bottom: 30px;
+  padding-top: clamp(28px, 6vh, 64px);
+  margin-bottom: 40px;
 }
 
 .home-hero h1 {
-  font-size: 3rem;
-  margin-bottom: 14px;
+  font-size: clamp(2.75rem, 2rem + 3.5vw, 4.25rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  margin-bottom: 18px;
 }
 
 .home-hero p {
-  max-width: 760px;
+  max-width: 640px;
+  font-size: 1.125rem;
 }
 
 .home-search-panel {
@@ -1037,12 +963,8 @@ body.orbitunity-page {
 .orbit-mission-meta h1 {
   margin: 0;
   font-size: clamp(1.4rem, 2vw, 1.85rem);
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  background: linear-gradient(120deg, #ffffff, #8ae9ff);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  font-weight: 600;
+  color: var(--color-text);
 }
 
 .orbit-mission-stats {
@@ -1753,12 +1675,8 @@ body.orbitunity-page {
 .landing-content h1 {
   margin: 0;
   font-size: clamp(2rem, 4vw, 2.8rem);
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  background: linear-gradient(120deg, #ffffff 0%, #8ae9ff 60%, #6ccfff 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  font-weight: 600;
+  color: var(--color-text);
 }
 
 .landing-lead {
@@ -1983,10 +1901,9 @@ body.orbitunity-page {
     align-items: center;
     justify-content: space-between;
     row-gap: 12px;
-    padding: 16px 20px;
-    border-radius: 24px;
-    top: 12px;
-    width: 94%;
+    height: auto;
+    min-height: 56px;
+    padding: 10px 16px;
   }
 
   .brand-logo {
@@ -2021,13 +1938,18 @@ body.orbitunity-page {
     align-items: stretch;
     gap: 4px;
     padding-top: 12px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 1px solid var(--color-border);
   }
 
   .nav-links a {
     text-align: center;
     padding: 12px 16px;
-    font-size: 0.72rem;
+    font-size: 0.9375rem;
+  }
+
+  .nav-links a.active::after {
+    left: 40%;
+    right: 40%;
   }
 
   /* Auth button (bare child of .top-nav, or wrapped in .nav-right) joins the dropdown */
@@ -2072,10 +1994,6 @@ body.orbitunity-page {
 
   .home-hero h1 {
     font-size: 2.3rem;
-  }
-
-  .center-title {
-    font-size: 38px;
   }
 
   header {
@@ -2130,16 +2048,8 @@ body.orbitunity-page {
     font-size: 1.8rem;
   }
 
-  .center-title {
-    font-size: 30px;
-    margin-bottom: 18px;
-  }
-
   .top-nav {
-    width: 96%;
-    top: 8px;
-    padding: 14px 16px;
-    border-radius: 20px;
+    padding: 10px 14px;
   }
 
   .brand-logo {

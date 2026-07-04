@@ -1,5 +1,6 @@
 "use client";
 
+import { BookOpen, Compass, FileText, Globe, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -26,7 +27,7 @@ export default function HomePage() {
 
         <main className="page-content">
           <section className="page-hero home-hero fade-in-up">
-            <h1>Launch Your Journey Into Orbit</h1>
+            <h1>Launch your journey into orbit.</h1>
             <p>
               Discover internships, build your resume, and grow your constellation
               of connections with InternStellar.
@@ -54,28 +55,28 @@ export default function HomePage() {
                 onClick={goToExploreSearch}
                 aria-label="Search"
               >
-                🔍
+                <Search size={18} strokeWidth={2} aria-hidden="true" />
               </button>
             </div>
 
             <div id="category-buttons" className="home-action-grid">
               <Link href="/explore" className="category-btn">
-                <i className="fas fa-compass" />
+                <Compass size={26} strokeWidth={1.75} aria-hidden="true" />
                 <span>Explore Internships</span>
               </Link>
 
               <Link href="/resume" className="category-btn">
-                <i className="fas fa-file-alt" />
+                <FileText size={26} strokeWidth={1.75} aria-hidden="true" />
                 <span>Build Your Resume</span>
               </Link>
 
               <Link href="/orbitunity" className="category-btn">
-                <i className="fas fa-globe" />
+                <Globe size={26} strokeWidth={1.75} aria-hidden="true" />
                 <span>OrbitUnity</span>
               </Link>
 
               <Link href="/resources" className="category-btn">
-                <i className="fas fa-book" />
+                <BookOpen size={26} strokeWidth={1.75} aria-hidden="true" />
                 <span>Resources</span>
               </Link>
             </div>

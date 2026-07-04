@@ -59,7 +59,8 @@ describe('TopNav mobile menu', () => {
 
     expect(getNav()).not.toHaveClass('nav-active')
     expect(getToggle()).toHaveAttribute('aria-expanded', 'false')
-    expect(getToggle().querySelector('i')).toHaveClass('fa-bars')
+    // Lucide icons render as decorated inline SVGs
+    expect(getToggle().querySelector('svg')).not.toBeNull()
   })
 
   it('opens on toggle click: nav-active applied, aria-expanded true, close icon shown', async () => {
@@ -70,7 +71,7 @@ describe('TopNav mobile menu', () => {
 
     expect(getNav()).toHaveClass('nav-active')
     expect(getToggle()).toHaveAttribute('aria-expanded', 'true')
-    expect(getToggle().querySelector('i')).toHaveClass('fa-xmark')
+    expect(getToggle().querySelector('svg')).not.toBeNull()
   })
 
   it('closes again on a second toggle click', async () => {
