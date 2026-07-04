@@ -244,7 +244,7 @@ export default function ProfileHeader({
           stat="exp"
           icon="fa-briefcase"
           value={profile.yearsExp}
-          label="Experience (incl. projects)"
+          label="Experience"
           isEditing={isEditing}
           onChange={(value) => onFieldChange("yearsExp", value)}
           fieldId="statYearsExp"
@@ -263,47 +263,89 @@ export default function ProfileHeader({
         />
       </div>
 
-      <div className="profile-strength fade-in-up" id="profileStrength">
-        <div className="ps-ring-col">
-          <div className="ps-ring-wrap">
-            <svg
-              className="ps-ring-svg"
-              viewBox="0 0 52 52"
-              fill="none"
-              aria-hidden="true"
-            >
-              <circle
-                className="ps-ring-track"
-                cx="26"
-                cy="26"
-                r="20"
-              />
-              <circle
-                className="ps-ring-fill"
-                id="psRingFill"
-                cx="26"
-                cy="26"
-                r="20"
-                strokeDasharray={RING_CIRCUMFERENCE}
-                strokeDashoffset={dashOffset}
-              />
-            </svg>
-            <div className="ps-ring-center">
-              <span className="ps-pct" id="psPct">
-                {pct}%
-              </span>
-              <span className="ps-ring-sub">strength</span>
-            </div>
+      {pct >= 100 ? (
+        /* Every checklist step is done: collapse into a slim celebratory bar
+           and surface next-level suggestions instead of the big meter. */
+        <div
+          className="profile-strength profile-strength-complete fade-in-up"
+          id="profileStrength"
+        >
+          <div className="ps-complete-check" aria-hidden="true">
+            <i className="fas fa-check" />
           </div>
-          <div className="ps-text-col">
-            <div className="ps-title">Profile Strength</div>
-            <div className="ps-subtitle" id="psSubtitle">
-              {subtitle}
-            </div>
+          <div className="ps-complete-text">
+            <span className="ps-complete-title">Profile complete</span>
+            <span className="ps-complete-sub" id="psSubtitle">
+              Launch-ready — recruiters can lock onto your signal.
+            </span>
+          </div>
+          <div className="ps-steps ps-complete-next" id="psSteps">
+            <span className="ps-next-label">Next up</span>
+            <button
+              type="button"
+              className="ps-step"
+              onClick={() => onJumpToStep?.("projects")}
+            >
+              <i className="fas fa-plus" aria-hidden="true" />
+              <span>Add a featured project</span>
+            </button>
+            <button
+              type="button"
+              className="ps-step"
+              onClick={() => onJumpToStep?.("status")}
+            >
+              <i className="fas fa-plus" aria-hidden="true" />
+              <span>Refresh your status</span>
+            </button>
+            <a className="ps-step" href="/resume">
+              <i className="fas fa-file-alt" aria-hidden="true" />
+              <span>Polish your resume</span>
+            </a>
           </div>
         </div>
-        <StrengthSteps profile={profile} onJumpToStep={onJumpToStep} />
-      </div>
+      ) : (
+        <div className="profile-strength fade-in-up" id="profileStrength">
+          <div className="ps-ring-col">
+            <div className="ps-ring-wrap">
+              <svg
+                className="ps-ring-svg"
+                viewBox="0 0 52 52"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle
+                  className="ps-ring-track"
+                  cx="26"
+                  cy="26"
+                  r="20"
+                />
+                <circle
+                  className="ps-ring-fill"
+                  id="psRingFill"
+                  cx="26"
+                  cy="26"
+                  r="20"
+                  strokeDasharray={RING_CIRCUMFERENCE}
+                  strokeDashoffset={dashOffset}
+                />
+              </svg>
+              <div className="ps-ring-center">
+                <span className="ps-pct" id="psPct">
+                  {pct}%
+                </span>
+                <span className="ps-ring-sub">strength</span>
+              </div>
+            </div>
+            <div className="ps-text-col">
+              <div className="ps-title">Profile Strength</div>
+              <div className="ps-subtitle" id="psSubtitle">
+                {subtitle}
+              </div>
+            </div>
+          </div>
+          <StrengthSteps profile={profile} onJumpToStep={onJumpToStep} />
+        </div>
+      )}
 
       {activeStat ? (
         <StatDetailModal
@@ -424,7 +466,7 @@ function StrengthSteps({
           }}
         >
           <i
-            className={`fas ${step.done ? "fa-check-circle" : "fa-circle"}`}
+            className={`fas ${step.done ? "fa-check-circle" : "fa-plus"}`}
             aria-hidden="true"
           />
           <span>{step.label}</span>

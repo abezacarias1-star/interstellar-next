@@ -265,7 +265,7 @@ describe('ProfileHeader — file uploads', () => {
 })
 
 describe('ProfileHeader — strength ring', () => {
-  it('shows 100% when all strength fields are completed', () => {
+  it('collapses into the completed bar with next-up suggestions when all fields are done', () => {
     setup({
       profile: {
         name: 'Real Name',
@@ -281,6 +281,15 @@ describe('ProfileHeader — strength ring', () => {
         tagline: 'A custom tagline that is long enough',
       },
     })
-    expect(screen.getByText('100%')).toBeInTheDocument()
+    // The big ring/checklist is replaced by the slim celebratory bar…
+    expect(screen.queryByText('100%')).not.toBeInTheDocument()
+    expect(screen.getByText('Profile complete')).toBeInTheDocument()
+    // …which still offers actionable next steps.
+    expect(
+      screen.getByRole('button', { name: /add a featured project/i }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /refresh your status/i }),
+    ).toBeInTheDocument()
   })
 })

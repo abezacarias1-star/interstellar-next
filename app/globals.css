@@ -5115,6 +5115,18 @@ input, textarea, select {
   flex-shrink: 0;
 }
 
+/* With no status text the badge collapses to a perfect circle hugging the
+   dot; while editing it stays a pill so there's room to click and type. */
+.profile-status-badge:has(#profileStatusText:empty) {
+  gap: 0;
+  padding: 5px;
+}
+
+.profile-status-badge:has(#profileStatusText[contenteditable="true"]) {
+  gap: 7px;
+  padding: 5px 14px;
+}
+
 .status-dot {
   width: 7px;
   height: 7px;
@@ -5341,17 +5353,19 @@ input, textarea, select {
   margin-left: auto;
 }
 
+/* Actionable steps read as buttons at rest — accent-tinted fill and border —
+   so it's obvious they're clickable shortcuts, not passive labels. */
 .ps-step {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.09);
+  background: var(--color-accent-muted);
+  border: 1px solid var(--color-accent-border);
   border-radius: 999px;
   padding: 5px 13px;
   font-size: 0.74rem;
   font-weight: 500;
-  color: rgba(255,255,255,0.7);
+  color: var(--color-text);
   cursor: pointer;
   text-decoration: none;
   transition: background 0.17s, border-color 0.17s, transform 0.14s,
@@ -5360,10 +5374,10 @@ input, textarea, select {
 }
 
 .ps-step:not(:disabled):hover {
-  background: rgba(65, 135, 255,0.1);
-  border-color: rgba(65, 135, 255,0.35);
+  background: rgba(65, 135, 255, 0.2);
+  border-color: var(--color-accent);
   transform: translateY(-1px);
-  color: rgba(255,255,255,0.92);
+  color: #fff;
 }
 
 .ps-step:not(:disabled):focus-visible {
@@ -5402,6 +5416,58 @@ input, textarea, select {
   transform: none;
 }
 
+/* ── Completed state: the meter collapses into a slim bar ── */
+.profile-strength-complete {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 20px;
+}
+
+.ps-complete-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--color-success-muted);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  color: var(--color-success);
+  font-size: 0.8rem;
+}
+
+.ps-complete-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.ps-complete-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.ps-complete-sub {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+}
+
+.ps-complete-next {
+  align-items: center;
+}
+
+.ps-next-label {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  margin-right: 2px;
+}
+
 .ps-complete {
   font-size: 0.82rem;
   font-weight: 600;
@@ -5414,11 +5480,26 @@ input, textarea, select {
 .ps-complete i { color: #7fffb2; }
 
 /* ── Quick Stats ── */
+/* Content-aware columns: GPA / Experience / Certification hug their short
+   values while Major takes the leftover width so long degree names
+   ("Bachelor's in Construction Management") read in full. */
 .profile-quick-stats {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: auto minmax(0, 1.7fr) auto auto;
   gap: 14px;
   margin-bottom: 20px;
+}
+
+#statCardMajor .stat-value {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+@media (max-width: 1000px) {
+  .profile-quick-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* When a tile expands, its siblings keep their natural compact height
@@ -5486,11 +5567,9 @@ input, textarea, select {
 }
 
 .stat-label {
-  font-size: 0.72rem;
-  font-weight: 300;
-  color: rgba(255, 255, 255, 0.55);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
   margin-top: 2px;
 }
 
@@ -6691,26 +6770,30 @@ input, textarea, select {
   color: rgba(255, 255, 255, 0);
   font-size: 0.88rem;
   font-weight: 500;
-  letter-spacing: 0.04em;
+  line-height: 1;
   cursor: pointer;
   border-radius: 18px 18px 0 0;
   transition: background 0.25s ease, color 0.25s ease;
   user-select: none;
 }
 
+/* Fixed line-height + em-box centering keep the glyph and label on one
+   optical centerline; the hover scale is uniform so nothing drifts. */
 .banner-upload-overlay i {
-  font-size: 1.1rem;
+  font-size: 1.05rem;
+  line-height: 1;
+  width: 1.2em;
+  text-align: center;
   transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .profile-hero-banner:hover .banner-upload-overlay {
   background: rgba(0, 0, 0, 0.38);
   color: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(2px);
 }
 
 .profile-hero-banner:hover .banner-upload-overlay i {
-  transform: scale(1.15) translateY(-1px);
+  transform: scale(1.1);
 }
 
 /* ══════════════════════════════════════════════════════════════

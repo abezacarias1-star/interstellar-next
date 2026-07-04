@@ -82,10 +82,12 @@ export default function ProfileClient({
     const targetId = pendingScrollIdRef.current;
     if (!targetId) return;
     pendingScrollIdRef.current = null;
-    // requestAnimationFrame: wait for the contentEditable attribute to
-    // actually flip on the relevant DOM nodes before we focus them.
-    requestAnimationFrame(() => scrollAndFocusField(targetId));
-  }, [isEditing]);
+    // Double rAF: wait for the tab panel's display flip AND the
+    // contentEditable attributes to land before scrolling/focusing.
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => scrollAndFocusField(targetId)),
+    );
+  }, [isEditing, tab]);
 
   const updateField = <K extends keyof Profile>(key: K, value: Profile[K]) => {
     setProfile((prev) => ({ ...prev, [key]: value }));
@@ -132,42 +134,43 @@ export default function ProfileClient({
     });
   };
 
-  // Strength-step → editable DOM id. Each step pill in the strength meter
-  // jumps the user to the field they need to fill in. Skills doesn't have
-  // an inline-editable target — scrolling to the heatmap is enough so the
-  // user knows where to go. The `projects` entry isn't a strength step;
-  // it's used by the "Manage Projects" button to share the same enter-edit
-  // -mode-and-scroll machinery.
-  const STEP_TARGETS: Record<string, string> = {
-    name: "profileName",
-    bio: "profileBio",
-    status: "profileStatusText",
-    tagline: "profileTagline",
-    certs: "statCerts",
-    skills: "technicalSkills",
-    projects: "profileProjectsGrid",
+  // Strength-step → editable DOM id, plus the tab that hosts it. Bio and
+  // skills live inside the About tab (whose panel is display:none when
+  // inactive), so jumping to them must also switch tabs — otherwise the
+  // scroll silently no-ops and the pill feels dead. The `projects` entry
+  // isn't a strength step; it's used by the "Manage Projects" button to
+  // share the same enter-edit-mode-and-scroll machinery.
+  const STEP_TARGETS: Record<string, { id: string; tab?: Tab }> = {
+    name: { id: "profileName" },
+    bio: { id: "profileBio", tab: "about" },
+    status: { id: "profileStatusText" },
+    tagline: { id: "profileTagline" },
+    certs: { id: "statCerts" },
+    skills: { id: "technicalSkills", tab: "about" },
+    projects: { id: "profileProjectsGrid", tab: "projects" },
   };
 
   const handleJumpToStep = useCallback(
     (stepId: string) => {
-      const targetId = STEP_TARGETS[stepId] ?? null;
-      pendingScrollIdRef.current = targetId;
-      if (isEditing) {
-        // Already in edit mode — re-render isn't pending, scroll directly.
-        if (targetId) {
-          requestAnimationFrame(() => scrollAndFocusField(targetId));
-        }
-        pendingScrollIdRef.current = null;
+      const target = STEP_TARGETS[stepId] ?? null;
+      if (!target) return;
+      const needsTabSwitch = Boolean(target.tab) && target.tab !== tab;
+      if (needsTabSwitch && target.tab) setTab(target.tab);
+      if (isEditing && !needsTabSwitch) {
+        // Already editing and the target is visible — scroll directly.
+        requestAnimationFrame(() => scrollAndFocusField(target.id));
         return;
       }
+      pendingScrollIdRef.current = target.id;
       setSaveError(null);
       setIsEditing(true);
-      // useEffect on isEditing will pick up the pending target.
+      // The pending-scroll useEffect fires once the edit-mode/tab render
+      // commits and consumes the stashed target.
     },
     // STEP_TARGETS is a stable inline literal — eslint flags it but the
     // identity isn't observed beyond this render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [isEditing],
+    [isEditing, tab],
   );
 
   const handleEditToggle = () => {
