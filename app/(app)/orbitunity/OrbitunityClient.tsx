@@ -7,6 +7,8 @@ import type { OrbitLayoutSnapshot } from "@/lib/orbit-layout";
 import { initOrbitMap } from "@/lib/orbitunity";
 
 import { addConnectionAction, saveOrbitLayoutAction } from "./actions";
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Crosshair, Eye, Orbit, Plus, RefreshCw, Rocket, SatelliteDish, School, Signal, Star, Target, UserPlus } from "lucide-react";
+import Icon from "@/components/ui/Icon";
 
 interface OrbitunityClientProps {
   initialConnections: Connection[];
@@ -122,7 +124,7 @@ export default function OrbitunityClient({
                   onClick={handleLaunch}
                 >
                   <span>Enter Orbit</span>
-                  <i className="fas fa-rocket" />
+                  <Icon icon={Rocket} />
                 </button>
               </div>
             </section>
@@ -153,12 +155,9 @@ export default function OrbitunityClient({
                 <aside className="orbit-rail orbit-rail-left">
                   <details className="rail-card" open>
                     <summary className="rail-toggle">
-                      <i className="fas fa-plus" />
+                      <Icon icon={Plus} />
                       <span>Add Connection</span>
-                      <i
-                        className="fas fa-chevron-down rail-chevron"
-                        aria-hidden="true"
-                      />
+                      <Icon icon={ChevronDown} className="rail-chevron" />
                     </summary>
                     <div className="rail-panel">
                       <form id="addConnectionForm" className="orbit-form">
@@ -218,12 +217,9 @@ export default function OrbitunityClient({
 
                   <details className="rail-card">
                     <summary className="rail-toggle">
-                      <i className="fas fa-school" />
+                      <Icon icon={School} />
                       <span>Campus Filter</span>
-                      <i
-                        className="fas fa-chevron-down rail-chevron"
-                        aria-hidden="true"
-                      />
+                      <Icon icon={ChevronDown} className="rail-chevron" />
                     </summary>
                     <div className="rail-panel">
                       <select id="campusFilterSelect" defaultValue="all">
@@ -258,12 +254,9 @@ export default function OrbitunityClient({
 
                   <details className="rail-card">
                     <summary className="rail-toggle">
-                      <i className="fas fa-eye" />
+                      <Icon icon={Eye} />
                       <span>View Mode</span>
-                      <i
-                        className="fas fa-chevron-down rail-chevron"
-                        aria-hidden="true"
-                      />
+                      <Icon icon={ChevronDown} className="rail-chevron" />
                     </summary>
                     <div className="rail-panel rail-panel-modes">
                       <button
@@ -271,21 +264,21 @@ export default function OrbitunityClient({
                         className="view-mode-opt is-active"
                         data-mode="constellation"
                       >
-                        <i className="fas fa-circle-nodes" /> Constellation
+                        <Icon icon={Orbit} /> Constellation
                       </button>
                       <button
                         type="button"
                         className="view-mode-opt"
                         data-mode="stars-only"
                       >
-                        <i className="fas fa-star" /> Stars Only
+                        <Icon icon={Star} /> Stars Only
                       </button>
                       <button
                         type="button"
                         className="view-mode-opt"
                         data-mode="dense"
                       >
-                        <i className="fas fa-arrows-to-circle" /> Dense Cluster
+                        <Icon icon={Target} /> Dense Cluster
                       </button>
                     </div>
                   </details>
@@ -304,7 +297,7 @@ export default function OrbitunityClient({
                         className="cam-btn cam-up"
                         aria-label="Pan up"
                       >
-                        <i className="fas fa-chevron-up" />
+                        <Icon icon={ChevronUp} />
                       </button>
                       <button
                         type="button"
@@ -312,7 +305,7 @@ export default function OrbitunityClient({
                         className="cam-btn cam-left"
                         aria-label="Pan left"
                       >
-                        <i className="fas fa-chevron-left" />
+                        <Icon icon={ChevronLeft} />
                       </button>
                       <button
                         type="button"
@@ -320,7 +313,7 @@ export default function OrbitunityClient({
                         className="cam-btn cam-center"
                         aria-label="Recenter"
                       >
-                        <i className="fas fa-crosshairs" />
+                        <Icon icon={Crosshair} />
                       </button>
                       <button
                         type="button"
@@ -328,7 +321,7 @@ export default function OrbitunityClient({
                         className="cam-btn cam-right"
                         aria-label="Pan right"
                       >
-                        <i className="fas fa-chevron-right" />
+                        <Icon icon={ChevronRight} />
                       </button>
                       <button
                         type="button"
@@ -336,7 +329,7 @@ export default function OrbitunityClient({
                         className="cam-btn cam-down"
                         aria-label="Pan down"
                       >
-                        <i className="fas fa-chevron-down" />
+                        <Icon icon={ChevronDown} />
                       </button>
                     </div>
 
@@ -363,7 +356,7 @@ export default function OrbitunityClient({
                     </div>
 
                     <div className="camera-meta">
-                      <i className="fas fa-satellite-dish" />
+                      <Icon icon={SatelliteDish} />
                       <span id="cameraMetaLabel">Orbit Camera</span>
                     </div>
                   </div>
@@ -397,7 +390,7 @@ export default function OrbitunityClient({
                       hidden={initialConnections.length > 0}
                     >
                       <div className="orbit-empty-card">
-                        <i className="fas fa-satellite-dish" />
+                        <Icon icon={SatelliteDish} />
                         <h3>Your constellation is empty</h3>
                         <p>
                           Add your first connection in the panel on the left to
@@ -413,7 +406,7 @@ export default function OrbitunityClient({
                       id="resetViewBtn"
                       className="orbit-reset-btn"
                     >
-                      <i className="fas fa-arrows-rotate" /> Recenter Orbit
+                      <Icon icon={RefreshCw} /> Recenter Orbit
                     </button>
                     <p className="orbit-tip">
                       Drag to pan. Scroll to zoom. Click a star for details.
@@ -424,7 +417,7 @@ export default function OrbitunityClient({
                 <aside className="orbit-rail orbit-rail-right">
                   <section className="intel-card">
                     <header className="intel-head">
-                      <i className="fas fa-signal" />
+                      <Icon icon={Signal} />
                       <h3>Campus Signal</h3>
                     </header>
                     <select
@@ -459,7 +452,7 @@ export default function OrbitunityClient({
 
                   <section className="intel-card">
                     <header className="intel-head">
-                      <i className="fas fa-star" />
+                      <Icon icon={Star} />
                       <h3>Constellation Legend</h3>
                     </header>
                     <div id="orbitLegend" className="legend-grid" />
@@ -467,7 +460,7 @@ export default function OrbitunityClient({
 
                   <section className="intel-card intel-card-suggest">
                     <header className="intel-head">
-                      <i className="fas fa-user-plus" />
+                      <Icon icon={UserPlus} />
                       <h3>Suggested Connections</h3>
                     </header>
                     <p className="intel-meta" id="suggestedSummary">

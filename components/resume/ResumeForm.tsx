@@ -9,6 +9,8 @@ import {
   normalizeSkillsInput,
   type ResumeData,
 } from "@/lib/resume";
+import { BadgeCheck, Briefcase, GraduationCap, Network, PenTool, Plus, Star, User, Wand2, Wrench, X } from "lucide-react";
+import Icon from "@/components/ui/Icon";
 
 // Identifies which textarea's STAR bubble is currently open. Only one
 // bubble can be active at a time; opening a new one closes the previous.
@@ -122,7 +124,7 @@ export default function ResumeForm({ data, onChange }: ResumeFormProps) {
         <form id="resumeForm" autoComplete="off" onSubmit={(e) => e.preventDefault()}>
           <fieldset className="form-section" id="fs-personal">
             <legend>
-              <i className="fas fa-user" /> Personal Information
+              <Icon icon={User} /> Personal Information
             </legend>
             <div className="form-row">
               <div className="form-group">
@@ -184,7 +186,7 @@ export default function ResumeForm({ data, onChange }: ResumeFormProps) {
 
           <fieldset className="form-section">
             <legend>
-              <i className="fas fa-pen-fancy" /> Summary
+              <Icon icon={PenTool} /> Summary
             </legend>
             <div className="form-group">
               <label htmlFor="stdSummary">
@@ -203,7 +205,7 @@ export default function ResumeForm({ data, onChange }: ResumeFormProps) {
 
           <fieldset className="form-section" id="fs-education">
             <legend>
-              <i className="fas fa-graduation-cap" /> Education
+              <Icon icon={GraduationCap} /> Education
             </legend>
             <div className="form-row">
               <div className="form-group">
@@ -292,7 +294,7 @@ export default function ResumeForm({ data, onChange }: ResumeFormProps) {
 
           <fieldset className="form-section" id="fs-certs">
             <legend>
-              <i className="fas fa-certificate" /> Certifications{" "}
+              <Icon icon={BadgeCheck} /> Certifications{" "}
               <span className="optional">(optional)</span>
             </legend>
             <div className="form-group">
@@ -311,14 +313,14 @@ export default function ResumeForm({ data, onChange }: ResumeFormProps) {
 
           <fieldset className="form-section" id="fs-experience">
             <legend>
-              <i className="fas fa-briefcase" /> Experience
+              <Icon icon={Briefcase} /> Experience
             </legend>
             <div id="experienceEntries">
               {data.experience.map((entry, index) => (
                 <div className="experience-entry entry-card" key={index}>
                   <div className="entry-card-header">
                     <span className="entry-card-label">
-                      <i className="fas fa-briefcase" /> Experience {index + 1}
+                      <Icon icon={Briefcase} /> Experience {index + 1}
                     </span>
                     <button
                       type="button"
@@ -326,7 +328,7 @@ export default function ResumeForm({ data, onChange }: ResumeFormProps) {
                       data-entry-remove="experience"
                       onClick={() => removeExperience(index)}
                     >
-                      <i className="fas fa-times" />
+                      <Icon icon={X} />
                     </button>
                   </div>
                   <div className="form-row">
@@ -398,7 +400,7 @@ export default function ResumeForm({ data, onChange }: ResumeFormProps) {
                           setActiveStar({ kind: "experience", index })
                         }
                       >
-                        <i className="fas fa-magic" /> Stella Rewrite
+                        <Icon icon={Wand2} /> Stella Rewrite
                       </button>
                     </div>
                     <textarea
@@ -435,13 +437,13 @@ export default function ResumeForm({ data, onChange }: ResumeFormProps) {
               className="btn-ghost btn-add"
               onClick={addExperience}
             >
-              <i className="fas fa-plus" /> Add Another Experience
+              <Icon icon={Plus} /> Add Another Experience
             </button>
           </fieldset>
 
           <fieldset className="form-section" id="fs-skills">
             <legend>
-              <i className="fas fa-tools" /> Skills and Qualities
+              <Icon icon={Wrench} /> Skills and Qualities
             </legend>
             <div className="form-group">
               <label htmlFor="stdSkills">
@@ -462,7 +464,7 @@ export default function ResumeForm({ data, onChange }: ResumeFormProps) {
 
           <fieldset className="form-section" id="fs-projects">
             <legend>
-              <i className="fas fa-project-diagram" /> Projects &amp; Activities{" "}
+              <Icon icon={Network} /> Projects &amp; Activities{" "}
               <span className="optional">(optional)</span>
             </legend>
             <div id="projectEntries">
@@ -470,7 +472,7 @@ export default function ResumeForm({ data, onChange }: ResumeFormProps) {
                 <div className="project-entry entry-card" key={index}>
                   <div className="entry-card-header">
                     <span className="entry-card-label">
-                      <i className="fas fa-star" /> Project / Activity{" "}
+                      <Icon icon={Star} /> Project / Activity{" "}
                       {index + 1}
                     </span>
                     <button
@@ -479,7 +481,7 @@ export default function ResumeForm({ data, onChange }: ResumeFormProps) {
                       data-entry-remove="project"
                       onClick={() => removeProject(index)}
                     >
-                      <i className="fas fa-times" />
+                      <Icon icon={X} />
                     </button>
                   </div>
                   <div className="form-row">
@@ -520,7 +522,7 @@ export default function ResumeForm({ data, onChange }: ResumeFormProps) {
                           setActiveStar({ kind: "project", index })
                         }
                       >
-                        <i className="fas fa-magic" /> Stella Rewrite
+                        <Icon icon={Wand2} /> Stella Rewrite
                       </button>
                     </div>
                     <textarea
@@ -552,7 +554,7 @@ export default function ResumeForm({ data, onChange }: ResumeFormProps) {
               className="btn-ghost btn-add"
               onClick={addProject}
             >
-              <i className="fas fa-plus" /> Add Another Project
+              <Icon icon={Plus} /> Add Another Project
             </button>
           </fieldset>
         </form>

@@ -4,6 +4,9 @@ import { useEffect, useState, type ChangeEvent } from "react";
 import StatDetailModal from "@/components/profile/StatDetailModal";
 import { evaluateStrength, type Profile } from "@/lib/profile";
 import type { StatKey } from "@/lib/profile-deepdive";
+import { Camera, Check, CircleCheck, FileText, HardHat, Landmark, Maximize2, Pen, Plus } from "lucide-react";
+import Icon from "@/components/ui/Icon";
+import { faIcon } from "@/components/ui/icon-map";
 
 interface ProfileHeaderProps {
   profile: Profile;
@@ -85,7 +88,7 @@ export default function ProfileHeader({
           }
         >
           <label className="banner-upload-overlay" htmlFor="bannerUpload">
-            <i className="fas fa-camera" />
+            <Icon icon={Camera} />
             <span>Update Cover</span>
           </label>
           <input
@@ -112,14 +115,14 @@ export default function ProfileHeader({
                   : undefined
               }
             >
-              {profile.avatarSrc ? null : <i className="fas fa-hard-hat" />}
+              {profile.avatarSrc ? null : <Icon icon={HardHat} />}
             </div>
             <label
               className="avatar-upload-label"
               htmlFor="avatarUpload"
               title="Change photo"
             >
-              <i className="fas fa-camera" />
+              <Icon icon={Camera} />
             </label>
             <input
               type="file"
@@ -187,7 +190,7 @@ export default function ProfileHeader({
                 )
               }
             >
-              <i className="fas fa-university" /> {profile.university}
+              <Icon icon={Landmark} /> {profile.university}
             </p>
           </div>
 
@@ -201,16 +204,13 @@ export default function ProfileHeader({
               id="editToggleBtn"
               onClick={onEditToggle}
             >
-              <i
-                className={`fas ${isEditing ? "fa-check" : "fa-pen"}`}
-                id="editToggleIcon"
-              />
+              <Icon icon={isEditing ? Check : Pen} id="editToggleIcon" />
               <span id="editToggleLabel">
                 {isEditing ? "Save Changes" : "Edit Profile"}
               </span>
             </button>
             <a href="/resume" className="btn-ghost profile-resume-btn">
-              <i className="fas fa-file-alt" /> Resume Builder
+              <Icon icon={FileText} /> Resume Builder
             </a>
           </div>
         </div>
@@ -271,7 +271,7 @@ export default function ProfileHeader({
           id="profileStrength"
         >
           <div className="ps-complete-check" aria-hidden="true">
-            <i className="fas fa-check" />
+            <Icon icon={Check} />
           </div>
           <div className="ps-complete-text">
             <span className="ps-complete-title">Profile complete</span>
@@ -286,7 +286,7 @@ export default function ProfileHeader({
               className="ps-step"
               onClick={() => onJumpToStep?.("projects")}
             >
-              <i className="fas fa-plus" aria-hidden="true" />
+              <Icon icon={Plus} />
               <span>Add a featured project</span>
             </button>
             <button
@@ -294,11 +294,11 @@ export default function ProfileHeader({
               className="ps-step"
               onClick={() => onJumpToStep?.("status")}
             >
-              <i className="fas fa-plus" aria-hidden="true" />
+              <Icon icon={Plus} />
               <span>Refresh your status</span>
             </button>
             <a className="ps-step" href="/resume">
-              <i className="fas fa-file-alt" aria-hidden="true" />
+              <Icon icon={FileText} />
               <span>Polish your resume</span>
             </a>
           </div>
@@ -414,7 +414,7 @@ function StatCard({
       aria-label={isEditing ? undefined : `Open ${label} details`}
     >
       <div className="stat-icon">
-        <i className={`fas ${icon}`} />
+        <Icon icon={faIcon(icon)} />
       </div>
       <div className="stat-body">
         <div
@@ -435,7 +435,7 @@ function StatCard({
         <div className="stat-label">{label}</div>
       </div>
       <div className="stat-dive-hint" aria-hidden="true">
-        <i className="fas fa-up-right-and-down-left-from-center" />
+        <Icon icon={Maximize2} />
       </div>
     </div>
   );
@@ -465,10 +465,7 @@ function StrengthSteps({
             if (!step.done) onJumpToStep?.(step.id);
           }}
         >
-          <i
-            className={`fas ${step.done ? "fa-check-circle" : "fa-plus"}`}
-            aria-hidden="true"
-          />
+          <Icon icon={step.done ? CircleCheck : Plus} />
           <span>{step.label}</span>
         </button>
       ))}

@@ -19,6 +19,8 @@ import {
   stripDataBlocks,
   type StellaMessage,
 } from "@/lib/stella";
+import { ArrowLeft, FileText, RefreshCw, RotateCw, Send, Sparkles, SquarePen, TriangleAlert } from "lucide-react";
+import Icon from "@/components/ui/Icon";
 
 interface StellaChatProps {
   data: ResumeData;
@@ -177,10 +179,10 @@ export default function StellaChat({
     <section className="scene content-panel resume-panel">
       <div className="scene-header">
         <button type="button" className="back-btn scene-back" onClick={onBack}>
-          <i className="fas fa-arrow-left" /> Back
+          <Icon icon={ArrowLeft} /> Back
         </button>
         <h2 className="scene-title">
-          <span className="galaxy-icon small">✦</span> Chat with Stella
+          <span className="galaxy-icon small"><Icon icon={Sparkles} /></span> Chat with Stella
         </h2>
         <div className="scene-header-actions">
           <button
@@ -189,7 +191,7 @@ export default function StellaChat({
             onClick={handleReset}
             disabled={isStreaming || isResetting || messages.length === 0}
           >
-            <i className="fas fa-arrows-rotate" /> Reset Chat
+            <Icon icon={RefreshCw} /> Reset Chat
           </button>
         </div>
       </div>
@@ -228,7 +230,7 @@ export default function StellaChat({
             role="alert"
           >
             <span className="flex items-center gap-2">
-              <i className="fas fa-exclamation-triangle" aria-hidden="true" />
+              <Icon icon={TriangleAlert} />
               {error}
             </span>
             <Button
@@ -238,7 +240,7 @@ export default function StellaChat({
               disabled={isStreaming || isResetting}
               isLoading={isStreaming}
               loadingText="Retrying…"
-              leftIcon={<i className="fas fa-rotate-right" />}
+              leftIcon={<Icon icon={RotateCw} />}
               className="ml-auto text-red-100 enabled:hover:bg-red-500/15 enabled:hover:text-white"
             >
               Try Again
@@ -294,7 +296,7 @@ export default function StellaChat({
               transition
             "
           >
-            <i className="fas fa-paper-plane" />
+            <Icon icon={Send} />
           </button>
         </form>
       </div>
@@ -302,11 +304,11 @@ export default function StellaChat({
       <div className="resume-preview">
         <div className="preview-header">
           <h3>
-            <i className="fas fa-file-alt" /> Live Preview
+            <Icon icon={FileText} /> Live Preview
           </h3>
           <div className="preview-actions">
             <button type="button" className="btn-small" onClick={onBack}>
-              <i className="fas fa-edit" /> Edit in Form
+              <Icon icon={SquarePen} /> Edit in Form
             </button>
           </div>
         </div>
@@ -380,7 +382,7 @@ function TypingIndicator() {
 function EmptyState() {
   return (
     <div className="flex flex-col items-center gap-4 px-6 py-12 text-center">
-      <span className="text-4xl text-brand-sapphire-soft">✦</span>
+      <span className="text-4xl text-brand-sapphire-soft"><Icon icon={Sparkles} /></span>
       <p className="max-w-md text-base leading-relaxed text-white/70">
         Hi, I&rsquo;m Stella. Tell me a bit about yourself and I&rsquo;ll help
         you build a polished resume — your live preview will update on the

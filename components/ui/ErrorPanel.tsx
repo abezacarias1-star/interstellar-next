@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, type ReactNode } from "react";
 
 import Button from "@/components/ui/Button";
+import { RotateCw, TriangleAlert } from "lucide-react";
+import Icon from "@/components/ui/Icon";
 
 interface ErrorPanelProps {
   /** Short headline shown above the description (e.g. "Lost Signal"). */
@@ -58,7 +60,7 @@ export default function ErrorPanel({
           rounded-full bg-red-500/10 ring-1 ring-red-400/30
         "
       >
-        <i className="fas fa-exclamation-triangle text-xl text-red-300" />
+        <Icon icon={TriangleAlert} className="text-xl text-red-300" />
       </div>
 
       <h2 className="mb-2 text-xl font-semibold text-white">{title}</h2>
@@ -78,7 +80,7 @@ export default function ErrorPanel({
           variant="primary"
           size="md"
           onClick={reset}
-          leftIcon={<i className="fas fa-rotate-right" />}
+          leftIcon={<Icon icon={RotateCw} />}
         >
           Try Again
         </Button>

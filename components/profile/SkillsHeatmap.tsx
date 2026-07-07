@@ -1,4 +1,6 @@
 import type { Skill } from "@/lib/profile";
+import { Info, Layers, Users, Wrench } from "lucide-react";
+import Icon from "@/components/ui/Icon";
 
 const LABELS = ["", "Learning", "Basic", "Proficient", "Advanced", "Expert"];
 
@@ -11,12 +13,12 @@ export default function SkillsHeatmap({ technical, soft }: SkillsHeatmapProps) {
   return (
     <div className="content-panel profile-skills-card">
       <h3>
-        <i className="fas fa-layer-group" /> Skills Heatmap
+        <Icon icon={Layers} /> Skills Heatmap
       </h3>
       <div className="skills-heatmap">
         <div className="skills-col">
           <h4 className="skills-col-title">
-            <i className="fas fa-tools" /> Technical
+            <Icon icon={Wrench} /> Technical
           </h4>
           <div className="skill-bar-list" id="technicalSkills">
             {technical.map((skill) => (
@@ -26,7 +28,7 @@ export default function SkillsHeatmap({ technical, soft }: SkillsHeatmapProps) {
         </div>
         <div className="skills-col">
           <h4 className="skills-col-title">
-            <i className="fas fa-users" /> Soft Skills
+            <Icon icon={Users} /> Soft Skills
           </h4>
           <div className="skill-bar-list" id="softSkills">
             {soft.map((skill) => (
@@ -57,7 +59,7 @@ function SkillBar({ skill }: { skill: Skill }) {
         />
       </div>
       <div className="skill-bar-proof">
-        <i className="fas fa-info-circle" /> Listed in skills — add projects or
+        <Icon icon={Info} /> Listed in skills — add projects or
         experience to verify.
       </div>
     </div>

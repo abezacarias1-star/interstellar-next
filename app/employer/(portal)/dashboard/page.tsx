@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import TalentCard from "@/components/employer/TalentCard";
 import { fetchSavedCandidateIds } from "@/lib/pipeline.server";
 import { fetchTalentProfiles } from "@/lib/talent.server";
+import { Filter, Satellite, SatelliteDish, Search } from "lucide-react";
+import Icon from "@/components/ui/Icon";
 
 export const metadata: Metadata = {
   title: "Talent Radar — InternStellar Employers",
@@ -61,7 +63,7 @@ export default async function EmployerDashboardPage() {
             aria-label="Search"
             className="opacity-60"
           >
-            <i className="fas fa-magnifying-glass" />
+            <Icon icon={Search} />
           </button>
         </div>
 
@@ -76,7 +78,7 @@ export default async function EmployerDashboardPage() {
               className="nebula-cat-btn opacity-50"
               disabled
             >
-              <i className="fas fa-filter" /> {label}
+              <Icon icon={Filter} /> {label}
             </button>
           ))}
         </div>
@@ -92,7 +94,7 @@ export default async function EmployerDashboardPage() {
           {/* Weight/tracking come from the global h1–h6 rule (un-layered,
               beats utilities) — only the size utility has any effect. */}
           <h2 className="m-0 text-lg">
-            <i className="fas fa-satellite-dish mr-2 text-[#00cfff]" />
+            <Icon icon={SatelliteDish} className="mr-2 text-[var(--color-accent)]" />
             Candidates in Range
             <span className="ml-2 text-sm font-normal opacity-50">
               {candidates.length} found
@@ -105,7 +107,7 @@ export default async function EmployerDashboardPage() {
 
         {candidates.length === 0 ? (
           <div className="nebula-empty" role="status">
-            <i className="fas fa-satellite" aria-hidden="true" />
+            <Icon icon={Satellite} />
             <h3>No talent currently in range</h3>
             <p>
               No candidates match this scan yet — student profiles appear here

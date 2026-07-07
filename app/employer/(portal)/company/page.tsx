@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 import CompanyProfileForm from "@/components/employer/CompanyProfileForm";
 import { fetchMyCompany } from "@/lib/company.server";
+import { TriangleAlert } from "lucide-react";
+import Icon from "@/components/ui/Icon";
 
 export const metadata: Metadata = {
   title: "Company Profile — InternStellar Employers",
@@ -40,7 +42,7 @@ export default async function EmployerCompanyPage() {
           <CompanyProfileForm company={company} />
         ) : (
           <div className="nebula-empty" role="status">
-            <i className="fas fa-triangle-exclamation" aria-hidden="true" />
+            <Icon icon={TriangleAlert} />
             <h3>We couldn&rsquo;t load your company</h3>
             <p>
               Your company profile didn&rsquo;t come through this time. Refresh

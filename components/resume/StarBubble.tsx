@@ -8,6 +8,8 @@ import {
   detectVerbCategory,
   STAR_REWRITE_BUDGET,
 } from "@/lib/stella-star";
+import { Check, RefreshCw, Sparkles, TriangleAlert, Wand2 } from "lucide-react";
+import Icon from "@/components/ui/Icon";
 
 interface StarBubbleProps {
   originalBullet: string;
@@ -117,7 +119,7 @@ export default function StarBubble({
         <form onSubmit={handleSubmit}>
           <div className="flex items-center gap-2">
             <span className="text-brand-sapphire-soft" aria-hidden="true">
-              ✦
+              <Icon icon={Sparkles} />
             </span>
             <p className="text-sm font-medium text-white/90">
               Quantify your impact
@@ -143,7 +145,7 @@ export default function StarBubble({
           />
           {error ? (
             <p className="mt-2 text-xs text-red-300" role="alert">
-              <i className="fas fa-exclamation-triangle mr-1" />
+              <Icon icon={TriangleAlert} className="mr-1" />
               {error}
             </p>
           ) : null}
@@ -170,7 +172,7 @@ export default function StarBubble({
                 transition
               "
             >
-              <i className="fas fa-magic" /> Rewrite with Stella
+              <Icon icon={Wand2} /> Rewrite with Stella
             </button>
           </div>
         </form>
@@ -178,7 +180,7 @@ export default function StarBubble({
         <div>
           <div className="mb-3 flex items-center gap-2">
             <span className="text-brand-sapphire-soft" aria-hidden="true">
-              ✦
+              <Icon icon={Sparkles} />
             </span>
             <p className="text-sm font-medium text-white/90">Rewriting…</p>
           </div>
@@ -200,7 +202,7 @@ export default function StarBubble({
         <div>
           <div className="mb-3 flex items-center gap-2">
             <span className="text-brand-sapphire-soft" aria-hidden="true">
-              ✦
+              <Icon icon={Sparkles} />
             </span>
             <p className="text-sm font-medium text-white/90">
               Stella&rsquo;s rewrite
@@ -234,7 +236,7 @@ export default function StarBubble({
                 hover:bg-white/[0.08] transition
               "
             >
-              <i className="fas fa-rotate mr-1" /> Try again
+              <Icon icon={RefreshCw} className="mr-1" /> Try again
             </button>
             <button
               type="button"
@@ -246,7 +248,7 @@ export default function StarBubble({
                 hover:bg-brand-sapphire-soft transition
               "
             >
-              <i className="fas fa-check" /> Use this
+              <Icon icon={Check} /> Use this
             </button>
           </div>
         </div>

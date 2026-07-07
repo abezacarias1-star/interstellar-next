@@ -9,6 +9,8 @@ import {
 } from "react";
 
 import { uploadTranscriptForGpa } from "@/lib/upload-transcript";
+import { Check, FileUp, LoaderCircle, TriangleAlert } from "lucide-react";
+import Icon from "@/components/ui/Icon";
 
 interface TranscriptUploadProps {
   /** Current GPA shown on the card — used for the "(was X)" preview. */
@@ -85,13 +87,13 @@ export default function TranscriptUpload({
           className="transcript-upload-btn"
           onClick={pickFile}
         >
-          <i className="fas fa-file-arrow-up" /> Upload Transcript
+          <Icon icon={FileUp} /> Upload Transcript
         </button>
       ) : null}
 
       {status.kind === "uploading" ? (
         <div className="transcript-upload-status" aria-live="polite">
-          <i className="fas fa-circle-notch fa-spin" /> Reading your transcript…
+          <Icon icon={LoaderCircle} className="animate-spin" /> Reading your transcript…
         </div>
       ) : null}
 
@@ -109,7 +111,7 @@ export default function TranscriptUpload({
               className="btn-primary transcript-upload-apply"
               onClick={() => apply(status.gpa)}
             >
-              <i className="fas fa-check" /> Update GPA
+              <Icon icon={Check} /> Update GPA
             </button>
             <button
               type="button"
@@ -124,7 +126,7 @@ export default function TranscriptUpload({
 
       {status.kind === "error" ? (
         <p className="transcript-upload-error" role="alert">
-          <i className="fas fa-exclamation-triangle" /> {status.message}
+          <Icon icon={TriangleAlert} /> {status.message}
         </p>
       ) : null}
 

@@ -63,9 +63,10 @@ describe('EmployerProfileMenu avatar', () => {
     currentSession = null
     render(<EmployerProfileMenu />)
 
-    // Settle the session fetch, then confirm no initials rendered.
+    // Settle the session fetch, then confirm no initials rendered — the
+    // avatar shows the placeholder icon (lucide SVG inside an i.icon wrapper).
     await vi.waitFor(() =>
-      expect(getAvatar().querySelector('i.fa-user')).not.toBeNull(),
+      expect(getAvatar().querySelector('i.icon svg')).not.toBeNull(),
     )
   })
 })

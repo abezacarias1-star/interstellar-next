@@ -5,6 +5,8 @@ import { useState, useTransition, type CSSProperties } from "react";
 import { setCandidateSavedAction } from "@/app/employer/actions";
 import CandidateModal from "@/components/employer/CandidateModal";
 import type { TalentProfile } from "@/lib/talent";
+import { Bookmark, GraduationCap, Landmark, Star } from "lucide-react";
+import Icon from "@/components/ui/Icon";
 
 interface TalentCardProps {
   talent: TalentProfile;
@@ -72,7 +74,7 @@ export default function TalentCard({
           <div className="talent-id">
             <h3 className="talent-name">{talent.name}</h3>
             <p className="talent-school">
-              <i className="fas fa-university" aria-hidden="true" />{" "}
+              <Icon icon={Landmark} />{" "}
               {talent.university}
             </p>
           </div>
@@ -80,13 +82,13 @@ export default function TalentCard({
             className={`talent-gpa${isHighGpa ? " talent-gpa--high" : ""}`}
             title="Cumulative GPA"
           >
-            <i className="fas fa-star" aria-hidden="true" /> {talent.gpa}
+            <Icon icon={Star} /> {talent.gpa}
             <span className="sr-only">GPA</span>
           </span>
         </div>
 
         <p className="talent-major">
-          <i className="fas fa-graduation-cap" aria-hidden="true" />{" "}
+          <Icon icon={GraduationCap} />{" "}
           {talent.major}
         </p>
 
@@ -119,10 +121,10 @@ export default function TalentCard({
                 toggleSave();
               }}
             >
-              <i
-                className={`${saved ? "fas" : "far"} fa-bookmark`}
-                aria-hidden="true"
-              />
+              <Icon
+                icon={Bookmark}
+                className={saved ? "icon-filled" : undefined}
+                />
             </button>
             {/* Accessible name starts with the visible text (WCAG 2.5.3). */}
             <button

@@ -14,6 +14,9 @@ import type {
   ResolvedMilestone,
   ResolvedRoadmap,
 } from "@/lib/roadmap.definitions";
+import { Check, Rocket, SatelliteDish } from "lucide-react";
+import Icon from "@/components/ui/Icon";
+import { faIcon } from "@/components/ui/icon-map";
 
 interface MissionControlProps {
   // null when no active session — render the "sign in" fallback.
@@ -46,7 +49,7 @@ function UnauthenticatedMissionControl() {
       <header className="mission-head">
         <div className="mission-head-meta">
           <p className="mission-eyebrow">
-            <i className="fas fa-satellite-dish" /> Mission Control
+            <Icon icon={SatelliteDish} /> Mission Control
           </p>
           <h2 className="mission-title">Your Career Roadmap</h2>
           <p className="mission-subtitle">
@@ -61,7 +64,7 @@ function UnauthenticatedMissionControl() {
 
       <div className="mission-signin-cta">
         <a href="/signin" className="btn-primary">
-          <i className="fas fa-rocket" /> Sign In to Launch
+          <Icon icon={Rocket} /> Sign In to Launch
         </a>
       </div>
     </section>
@@ -218,7 +221,7 @@ function AuthenticatedMissionControl({ roadmap }: { roadmap: ResolvedRoadmap }) 
       <header className="mission-head">
         <div className="mission-head-meta">
           <p className="mission-eyebrow">
-            <i className="fas fa-satellite-dish" /> Mission Control
+            <Icon icon={SatelliteDish} /> Mission Control
           </p>
           <h2 className="mission-title">Your Career Roadmap</h2>
           <p className="mission-subtitle">
@@ -299,9 +302,9 @@ function AuthenticatedMissionControl({ roadmap }: { roadmap: ResolvedRoadmap }) 
               >
                 <span className="node-step">{stepNum}</span>
                 <span className="node-dot">
-                  <i className={`fas ${m.icon}`} />
+                  <Icon icon={faIcon(m.icon)} />
                   <span className="node-check" aria-hidden="true">
-                    <i className="fas fa-check" />
+                    <Icon icon={Check} />
                   </span>
                 </span>
                 <span className="node-label">{m.title}</span>

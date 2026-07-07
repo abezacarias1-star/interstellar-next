@@ -1,4 +1,6 @@
 import { Fragment, type ReactNode } from "react";
+import { MessagesSquare, SquarePen } from "lucide-react";
+import Icon from "@/components/ui/Icon";
 
 import type {
   ResumeData,
@@ -31,8 +33,9 @@ export default function LivePreview({
     return (
       <div className="preview-empty">
         <div className="pe-orbit">
-          <i
-            className={`pe-icon fas fa-${emptyVariant === "chat" ? "comments" : "edit"}`}
+          <Icon
+            icon={emptyVariant === "chat" ? MessagesSquare : SquarePen}
+            className="pe-icon"
           />
         </div>
         <div>

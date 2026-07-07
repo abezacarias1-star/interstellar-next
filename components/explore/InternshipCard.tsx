@@ -5,6 +5,9 @@ import {
   locationIcon,
   type Internship,
 } from "@/lib/internships";
+import { Star } from "lucide-react";
+import Icon from "@/components/ui/Icon";
+import { faIcon } from "@/components/ui/icon-map";
 
 export type MatchPct = number | null;
 
@@ -59,14 +62,14 @@ export default function InternshipCard({
           </span>
           {internship.isExclusive ? (
             <span className="exc-badge">
-              <i className="fas fa-star" /> Exclusive
+              <Icon icon={Star} /> Exclusive
             </span>
           ) : null}
         </div>
       </div>
 
       <div className="exp-card-location">
-        <i className={`fas ${locIcon}`} /> {internship.location || ""}
+        <Icon icon={faIcon(locIcon)} /> {internship.location || ""}
       </div>
 
       <p className="exp-card-desc">{internship.description || ""}</p>

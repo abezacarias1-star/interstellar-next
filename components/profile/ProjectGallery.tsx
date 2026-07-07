@@ -14,6 +14,9 @@ import {
 import { createPortal } from "react-dom";
 
 import type { Project } from "@/lib/profile";
+import { Calendar, Camera, Check, ExternalLink, FolderOpen, LoaderCircle, Network, Plus, SlidersHorizontal, Trash2, X } from "lucide-react";
+import Icon from "@/components/ui/Icon";
+import { faIcon } from "@/components/ui/icon-map";
 
 interface ProjectGalleryProps {
   projects: Project[];
@@ -74,7 +77,7 @@ export default function ProjectGallery({
     <>
       <div className="profile-section-header">
         <h2>
-          <i className="fas fa-project-diagram" /> Featured Projects
+          <Icon icon={Network} /> Featured Projects
         </h2>
         <button
           type="button"
@@ -82,7 +85,7 @@ export default function ProjectGallery({
           id="manageProjectsBtn"
           onClick={onManageClick}
         >
-          <i className={`fas ${isEditing ? "fa-check" : "fa-sliders-h"}`} />{" "}
+          <Icon icon={isEditing ? Check : SlidersHorizontal} />{" "}
           {isEditing ? "Done" : "Manage Projects"}
         </button>
       </div>
@@ -117,14 +120,14 @@ export default function ProjectGallery({
             }
           }}
         >
-          <i className="fas fa-plus" aria-hidden="true" />
+          <Icon icon={Plus} />
           <span>Add Project</span>
         </div>
       </div>
 
       {showEmptyState ? (
         <div className="proj-empty-state" role="status">
-          <i className="fas fa-folder-open" aria-hidden="true" />
+          <Icon icon={FolderOpen} />
           <h3>No projects yet</h3>
           <p>
             Showcase your portfolio — click <strong>Manage Projects</strong> to
@@ -204,10 +207,7 @@ function ProjectCard({ project, isEditing, onOpen, onDelete }: ProjectCardProps)
     >
       <div className="project-card-img" style={imgStyle}>
         {project.imageSrc ? null : (
-          <i
-            className={project.iconClass || "fas fa-project-diagram"}
-            aria-hidden="true"
-          />
+          <Icon icon={faIcon(project.iconClass || "fa-project-diagram")} />
         )}
       </div>
 
@@ -221,7 +221,7 @@ function ProjectCard({ project, isEditing, onOpen, onDelete }: ProjectCardProps)
           aria-label="Delete project"
           title="Delete project"
         >
-          <i className="fas fa-trash" aria-hidden="true" />
+          <Icon icon={Trash2} />
         </button>
       </div>
 
@@ -353,15 +353,12 @@ function ProjectDetailModal({
           onClick={onClose}
           aria-label="Close project detail"
         >
-          <i className="fas fa-times" aria-hidden="true" />
+          <Icon icon={X} />
         </button>
 
         <div className="proj-detail-banner" style={bannerStyle}>
           {project.imageSrc ? null : (
-            <i
-              className={project.iconClass || "fas fa-project-diagram"}
-              aria-hidden="true"
-            />
+            <Icon icon={faIcon(project.iconClass || "fa-project-diagram")} />
           )}
           {isEditing ? (
             <>
@@ -375,10 +372,11 @@ function ProjectDetailModal({
                 disabled={isUploading}
                 aria-label="Change cover image"
               >
-                <i
-                  className={`fas ${isUploading ? "fa-circle-notch fa-spin" : "fa-camera"}`}
-                  aria-hidden="true"
-                />
+                {isUploading ? (
+                  <Icon icon={LoaderCircle} className="animate-spin" />
+                ) : (
+                  <Icon icon={Camera} />
+                )}
                 <span>{isUploading ? "Uploading…" : "Change Cover"}</span>
               </button>
               <input
@@ -418,7 +416,7 @@ function ProjectDetailModal({
           </h2>
 
           <div className="proj-detail-meta">
-            <i className="fas fa-calendar-alt" aria-hidden="true" />
+            <Icon icon={Calendar} />
             <span
               contentEditable={isEditing}
               spellCheck={false}
@@ -482,7 +480,7 @@ function ProjectDetailModal({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <i className="fas fa-external-link-alt" aria-hidden="true" />{" "}
+                <Icon icon={ExternalLink} />{" "}
                 View Project
               </a>
             ) : null}
@@ -495,7 +493,7 @@ function ProjectDetailModal({
                 className="proj-detail-delete"
                 onClick={handleConfirmDelete}
               >
-                <i className="fas fa-trash" aria-hidden="true" /> Delete
+                <Icon icon={Trash2} /> Delete
                 Project
               </button>
               <button type="button" className="btn-primary" onClick={onClose}>

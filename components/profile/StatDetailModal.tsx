@@ -17,6 +17,8 @@ import {
   type StatDeepDive,
   type StatKey,
 } from "@/lib/profile-deepdive";
+import { ArrowLeft, Award } from "lucide-react";
+import Icon from "@/components/ui/Icon";
 
 interface StatDetailModalProps {
   statKey: StatKey;
@@ -133,7 +135,7 @@ function SectionBody({ section }: { section: DDSection }) {
       return (
         <div className="dd-cert-card">
           <div className="dd-cert-header">
-            <i className="fas fa-award dd-cert-icon" />
+            <Icon icon={Award} className="dd-cert-icon" />
             <div>
               <div className="dd-cert-name">{section.certName}</div>
               <div className="dd-cert-issuer">{section.issuedBy}</div>
@@ -244,7 +246,7 @@ export default function StatDetailModal({
           ref={closeBtnRef}
           onClick={requestClose}
         >
-          <i className="fas fa-arrow-left" /> Back to Profile
+          <Icon icon={ArrowLeft} /> Back to Profile
         </button>
 
         <div className="dd-content" style={{ opacity: open ? 1 : 0 }}>

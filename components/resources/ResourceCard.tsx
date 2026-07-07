@@ -1,4 +1,7 @@
 import type { Resource } from "@/lib/resources";
+import { ExternalLink } from "lucide-react";
+import Icon from "@/components/ui/Icon";
+import { faIcon } from "@/components/ui/icon-map";
 
 interface ResourceCardProps {
   resource: Resource;
@@ -21,13 +24,13 @@ export default function ResourceCard({
       style={{ "--enter-delay": `${animationDelay}s` } as React.CSSProperties}
     >
       <div className="nebula-card-icon">
-        <i className={`fas ${resource.icon}`} />
+        <Icon icon={faIcon(resource.icon)} />
       </div>
       <h3 className="nebula-card-title">{resource.title}</h3>
       <p className="nebula-card-desc">{resource.description}</p>
       <span className="nebula-card-tag">{resource.category}</span>
       <span className="nebula-card-arrow" aria-hidden="true">
-        <i className="fas fa-arrow-up-right-from-square" />
+        <Icon icon={ExternalLink} />
       </span>
     </a>
   );

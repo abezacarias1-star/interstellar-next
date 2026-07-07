@@ -13,6 +13,9 @@ import {
   type SkillGapItem,
   type SkillGapMatch,
 } from "@/lib/skill-gap";
+import { Clock, Lightbulb, Link2, Map, Pen, RefreshCw, TrendingUp, TriangleAlert, Zap, ZoomIn } from "lucide-react";
+import Icon from "@/components/ui/Icon";
+import { faIcon } from "@/components/ui/icon-map";
 
 interface SkillGapPanelProps {
   initialAnalysis: SavedSkillGapAnalysis | null;
@@ -157,7 +160,7 @@ export default function SkillGapPanel({
     <div className="skill-gap-section content-panel" id="skillGapSection">
       <div className="sg-header">
         <div className="sg-header-icon">
-          <i className="fas fa-map-marked-alt" />
+          <Icon icon={Map} />
         </div>
         <div className="sg-header-text">
           <h2>Career Roadmap</h2>
@@ -173,7 +176,7 @@ export default function SkillGapPanel({
               className="btn-primary sg-trigger-btn"
               onClick={() => openInput(false)}
             >
-              <i className="fas fa-search-plus" /> Analyze Internship
+              <Icon icon={ZoomIn} /> Analyze Internship
             </button>
           ) : view.kind === "result" ? (
             <button
@@ -181,7 +184,7 @@ export default function SkillGapPanel({
               className="btn-primary sg-trigger-btn"
               onClick={() => openInput(true)}
             >
-              <i className="fas fa-rotate" /> Re-analyze
+              <Icon icon={RefreshCw} /> Re-analyze
             </button>
           ) : null}
         </div>
@@ -321,7 +324,7 @@ function InputPanel({
             transition
           "
         >
-          <i className="fas fa-bolt" /> Run Skill Gap Analysis
+          <Icon icon={Zap} /> Run Skill Gap Analysis
         </button>
       </div>
     </div>
@@ -384,7 +387,7 @@ function ErrorState({
       role="alert"
     >
       <div className="flex items-start gap-2">
-        <i className="fas fa-exclamation-triangle mt-0.5" />
+        <Icon icon={TriangleAlert} className="mt-0.5" />
         <div className="flex-1">
           <p>{message}</p>
           <div className="mt-3 flex gap-2">
@@ -404,7 +407,7 @@ function ErrorState({
                 hover:bg-brand-sapphire-soft transition
               "
             >
-              <i className="fas fa-rotate" /> Try again
+              <Icon icon={RefreshCw} /> Try again
             </button>
           </div>
         </div>
@@ -439,7 +442,7 @@ function ResultView({ view, onChangeJd }: ResultViewProps) {
           "
         >
           <span>
-            <i className="fas fa-rotate mr-2" />
+            <Icon icon={RefreshCw} className="mr-2" />
             Your profile was updated since this analysis.
           </span>
           <button
@@ -471,7 +474,7 @@ function ResultView({ view, onChangeJd }: ResultViewProps) {
               hover:bg-white/[0.08] transition
             "
           >
-            <i className="fas fa-pen" /> Change Job Description
+            <Icon icon={Pen} /> Change Job Description
           </button>
         </div>
       </div>
@@ -611,7 +614,7 @@ function ChecklistColumn({
       `}
     >
       <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
-        <i className={`fas ${icon}`} />
+        <Icon icon={faIcon(icon)} />
         <span>{title}</span>
         <span className="ml-auto rounded-full bg-white/10 px-2 py-0.5 text-xs text-white/80">
           {count}
@@ -664,7 +667,7 @@ function GapItem({ item }: { item: SkillGapItem }) {
           {badge.label}
         </span>
         <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] text-emerald-200 ring-1 ring-emerald-400/30">
-          <i className="fas fa-arrow-trend-up mr-1" />
+          <Icon icon={TrendingUp} className="mr-1" />
           +{item.boostPct}% match
         </span>
       </div>
@@ -681,20 +684,20 @@ function GrowthItem({ item }: { item: GrowthStep }) {
   return (
     <div>
       <p className="font-medium text-white">
-        <i className="fas fa-lightbulb mr-1.5 text-amber-300" />
+        <Icon icon={Lightbulb} className="mr-1.5 text-amber-300" />
         {item.action}
       </p>
       {item.resource || item.timeframe ? (
         <p className="mt-1 flex flex-wrap gap-3 text-[11px] text-white/55">
           {item.resource ? (
             <span>
-              <i className="fas fa-link mr-1" />
+              <Icon icon={Link2} className="mr-1" />
               {item.resource}
             </span>
           ) : null}
           {item.timeframe ? (
             <span>
-              <i className="fas fa-clock mr-1" />
+              <Icon icon={Clock} className="mr-1" />
               {item.timeframe}
             </span>
           ) : null}

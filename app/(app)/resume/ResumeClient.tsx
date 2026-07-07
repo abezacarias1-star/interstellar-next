@@ -22,6 +22,8 @@ import {
 } from "@/lib/upload-resume";
 
 import { saveResumeAction } from "./actions";
+import { ArrowLeft, Briefcase, CircleCheck, Download, ExternalLink, FileText, FolderOpen, Link2, LoaderCircle, Pen, Rocket, RotateCw, Save, Search, Sparkles, SquarePen, Star, Trash2, TriangleAlert, UploadCloud, UserPlus } from "lucide-react";
+import Icon from "@/components/ui/Icon";
 
 interface SaveError {
   message: string;
@@ -222,7 +224,7 @@ export default function ResumeClient({
             <div className="landing-cards">
               <div className="landing-card">
                 <div className="landing-card-icon">
-                  <i className="fas fa-cloud-upload-alt" />
+                  <Icon icon={UploadCloud} />
                 </div>
                 <h3>Upload Existing Resume</h3>
                 <p>
@@ -233,7 +235,7 @@ export default function ResumeClient({
                   variant="primary"
                   size="md"
                   className="landing-card-btn"
-                  leftIcon={<i className="fas fa-folder-open" />}
+                  leftIcon={<Icon icon={FolderOpen} />}
                   onClick={() => fileInputRef.current?.click()}
                 >
                   Choose File
@@ -287,7 +289,7 @@ export default function ResumeClient({
                   id="startStellaChat"
                   onClick={() => setScene("chat")}
                 >
-                  <i className="fas fa-rocket" /> Start Chat
+                  <Icon icon={Rocket} /> Start Chat
                 </button>
                 <p className="landing-card-note">
                   Voice-enabled · AI-guided · Live preview
@@ -303,12 +305,12 @@ export default function ResumeClient({
               >
                 <div className="vault-divider">
                   <span>
-                    <i className="fas fa-circle-check" /> Active Draft
+                    <Icon icon={CircleCheck} /> Active Draft
                   </span>
                 </div>
                 <div className="vault-card">
                   <div className="vault-card-icon">
-                    <i className="fas fa-file-alt" />
+                    <Icon icon={FileText} />
                   </div>
                   <div className="vault-card-info">
                     <div className="vault-name" id="vaultName">
@@ -325,7 +327,7 @@ export default function ResumeClient({
                       id="vaultEditBtn"
                       onClick={() => setScene("form")}
                     >
-                      <i className="fas fa-pen" /> Edit Draft
+                      <Icon icon={Pen} /> Edit Draft
                     </button>
                     <button
                       type="button"
@@ -334,7 +336,7 @@ export default function ResumeClient({
                       disabled
                       title="PDF export coming soon"
                     >
-                      <i className="fas fa-download" /> Quick Download
+                      <Icon icon={Download} /> Quick Download
                     </button>
                     <button
                       type="button"
@@ -348,7 +350,7 @@ export default function ResumeClient({
                         persist(cleared);
                       }}
                     >
-                      <i className="fas fa-trash-alt" />
+                      <Icon icon={Trash2} />
                     </button>
                   </div>
                 </div>
@@ -373,7 +375,7 @@ export default function ResumeClient({
                       aria-hidden="true"
                       style={{ color: "rgba(248, 113, 113, 0.85)" }}
                     >
-                      <i className="fas fa-exclamation-triangle" />
+                      <Icon icon={TriangleAlert} />
                     </div>
                     <h3>We hit a snag</h3>
                     <p
@@ -397,7 +399,7 @@ export default function ResumeClient({
                         size="md"
                         onClick={handleRetryUpload}
                         disabled={!lastUploadedFile}
-                        leftIcon={<i className="fas fa-rotate-right" />}
+                        leftIcon={<Icon icon={RotateCw} />}
                       >
                         Try Again
                       </Button>
@@ -413,7 +415,7 @@ export default function ResumeClient({
                 ) : (
                   <>
                     <div className="upload-spinner" aria-hidden="true">
-                      <i className="fas fa-circle-notch fa-spin" />
+                      <Icon icon={LoaderCircle} className="animate-spin" />
                     </div>
                     <h3>Stella is reading your resume</h3>
                     <p className="uploading-fade-text">
@@ -453,10 +455,10 @@ export default function ResumeClient({
                 id="formBack"
                 onClick={() => setScene("landing")}
               >
-                <i className="fas fa-arrow-left" /> Back
+                <Icon icon={ArrowLeft} /> Back
               </button>
               <h2 className="scene-title">
-                <i className="fas fa-edit" /> Edit Your Resume
+                <Icon icon={SquarePen} /> Edit Your Resume
               </h2>
               <div className="scene-action-group">
                 <button
@@ -466,7 +468,7 @@ export default function ResumeClient({
                   disabled={isSaving}
                   onClick={() => persist(data)}
                 >
-                  <i className="fas fa-save" />{" "}
+                  <Icon icon={Save} />{" "}
                   {isSaving ? "Saving…" : "Save Draft"}
                 </button>
                 <button
@@ -476,14 +478,14 @@ export default function ResumeClient({
                   disabled={!canDownload || isSaving}
                   onClick={() => persist(data, () => setScene("final"))}
                 >
-                  <i className="fas fa-download" /> Continue to Download
+                  <Icon icon={Download} /> Continue to Download
                 </button>
               </div>
             </div>
 
             {saveError ? (
               <div className="resume-save-error" role="alert">
-                <i className="fas fa-exclamation-triangle" /> {saveError.message}
+                <Icon icon={TriangleAlert} /> {saveError.message}
                 {saveError.code === "unauthenticated" ? (
                   <>
                     {" "}
@@ -500,7 +502,7 @@ export default function ResumeClient({
             <div className="resume-preview">
               <div className="preview-header">
                 <h3>
-                  <i className="fas fa-file-alt" /> Live Preview
+                  <Icon icon={FileText} /> Live Preview
                 </h3>
               </div>
               <div className="preview-body" id="formPreviewBody">
@@ -530,11 +532,11 @@ export default function ResumeClient({
               id="finalBack"
               onClick={() => setScene("form")}
             >
-              <i className="fas fa-arrow-left" /> Back to Edit
+              <Icon icon={ArrowLeft} /> Back to Edit
             </button>
             <div className="final-inner">
               <div className="final-icon">
-                <span className="galaxy-icon large">✦</span>
+                <span className="galaxy-icon large"><Icon icon={Sparkles} /></span>
               </div>
               <h2>Your Resume is Ready</h2>
               <p className="final-subtitle">
@@ -573,7 +575,7 @@ export default function ResumeClient({
                             <div className="tpv-name-bar" />
                             <div className="tpv-rule" />
                             <div className="tpv-section-head tpv-section-head--star">
-                              <span>★</span> Projects
+                              <span><Icon icon={Star} /></span> Projects
                             </div>
                             <div className="tpv-line tpv-line--wide" />
                             <div className="tpv-tools-line" />
@@ -619,7 +621,7 @@ export default function ResumeClient({
 
               {saveError ? (
                 <div className="resume-save-error" role="alert">
-                  <i className="fas fa-exclamation-triangle" />{" "}
+                  <Icon icon={TriangleAlert} />{" "}
                   {saveError.message}
                   {saveError.code === "unauthenticated" ? (
                     <>
@@ -638,7 +640,7 @@ export default function ResumeClient({
                   variant="primary"
                   size="lg"
                   onClick={handleDownload}
-                  leftIcon={<i className="fas fa-download" />}
+                  leftIcon={<Icon icon={Download} />}
                 >
                   Download PDF
                 </Button>
@@ -649,7 +651,7 @@ export default function ResumeClient({
                   onClick={handleProfileSync}
                   isLoading={isProfileSyncing}
                   loadingText="Syncing…"
-                  leftIcon={<i className="fas fa-user-plus" />}
+                  leftIcon={<Icon icon={UserPlus} />}
                 >
                   Save to My Profile
                 </Button>
@@ -661,42 +663,42 @@ export default function ResumeClient({
             <div className="tips-footer-inner">
               <div className="tips-col">
                 <h4>
-                  <span className="galaxy-icon small">✦</span> Resume Tips
+                  <span className="galaxy-icon small"><Icon icon={Sparkles} /></span> Resume Tips
                 </h4>
                 <ul className="tips-list">
                   <li>
-                    <i className="fas fa-check-circle" /> Keep your resume to{" "}
+                    <Icon icon={CircleCheck} /> Keep your resume to{" "}
                     <strong>one page</strong> for early-career roles.
                   </li>
                   <li>
-                    <i className="fas fa-check-circle" /> Start bullet points
+                    <Icon icon={CircleCheck} /> Start bullet points
                     with <strong>action verbs</strong> (Managed, Designed,
                     Led…)
                   </li>
                   <li>
-                    <i className="fas fa-check-circle" /> Tailor keywords to
+                    <Icon icon={CircleCheck} /> Tailor keywords to
                     each job posting to pass <strong>ATS filters</strong>.
                   </li>
                   <li>
-                    <i className="fas fa-check-circle" /> Quantify your impact
+                    <Icon icon={CircleCheck} /> Quantify your impact
                     wherever possible (
                     <em>&ldquo;Increased engagement by 40%&rdquo;</em>).
                   </li>
                   <li>
-                    <i className="fas fa-check-circle" /> Proofread twice.
+                    <Icon icon={CircleCheck} /> Proofread twice.
                     Grammar errors are one of the quickest ways to lose trust.
                   </li>
                 </ul>
               </div>
               <div className="tips-col tips-col-links">
                 <h4>
-                  <i className="fas fa-link" /> Helpful Resources
+                  <Icon icon={Link2} /> Helpful Resources
                 </h4>
                 <a href="/resources" className="tips-link">
-                  <i className="fas fa-file-alt" /> Resume Templates
+                  <Icon icon={FileText} /> Resume Templates
                 </a>
                 <a href="/explore" className="tips-link">
-                  <i className="fas fa-search" /> Explore Internships
+                  <Icon icon={Search} /> Explore Internships
                 </a>
                 <a
                   href="https://www.linkedin.com/jobs/"
@@ -704,7 +706,7 @@ export default function ResumeClient({
                   rel="noopener noreferrer"
                   className="tips-link"
                 >
-                  <i className="fab fa-linkedin" /> LinkedIn Jobs
+                  <Icon icon={ExternalLink} /> LinkedIn Jobs
                 </a>
                 <a
                   href="https://www.indeed.com"
@@ -712,12 +714,12 @@ export default function ResumeClient({
                   rel="noopener noreferrer"
                   className="tips-link"
                 >
-                  <i className="fas fa-briefcase" /> Indeed
+                  <Icon icon={Briefcase} /> Indeed
                 </a>
               </div>
             </div>
             <p className="tips-footer-credit">
-              <span className="galaxy-icon small">✦</span> InternStellar -
+              <span className="galaxy-icon small"><Icon icon={Sparkles} /></span> InternStellar -
               Helping students launch their careers.
             </p>
           </footer>

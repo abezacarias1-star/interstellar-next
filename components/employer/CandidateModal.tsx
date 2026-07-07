@@ -11,6 +11,8 @@ import { createPortal } from "react-dom";
 
 import type { DDSection } from "@/lib/profile-deepdive";
 import type { TalentProfile } from "@/lib/talent";
+import { ArrowLeft, Bookmark, X } from "lucide-react";
+import Icon from "@/components/ui/Icon";
 
 interface CandidateModalProps {
   talent: TalentProfile;
@@ -199,7 +201,7 @@ export default function CandidateModal({
           ref={closeBtnRef}
           onClick={requestClose}
         >
-          <i className="fas fa-arrow-left" aria-hidden="true" /> Back to Radar
+          <Icon icon={ArrowLeft} /> Back to Radar
         </button>
 
         <button
@@ -209,7 +211,7 @@ export default function CandidateModal({
           title="Close"
           onClick={requestClose}
         >
-          <i className="fas fa-xmark" aria-hidden="true" />
+          <Icon icon={X} />
         </button>
 
         {onToggleSave ? (
@@ -229,10 +231,10 @@ export default function CandidateModal({
             title={saved ? "Remove from pipeline" : "Save to pipeline"}
             onClick={onToggleSave}
           >
-            <i
-              className={`${saved ? "fas" : "far"} fa-bookmark`}
-              aria-hidden="true"
-            />
+            <Icon
+              icon={Bookmark}
+              className={saved ? "icon-filled" : undefined}
+              />
           </button>
         ) : null}
 

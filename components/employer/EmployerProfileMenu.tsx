@@ -5,6 +5,9 @@ import { useEffect, useRef, useState } from "react";
 
 import AuthButton from "@/components/nav/AuthButton";
 import { useAuthSession } from "@/lib/use-auth-session";
+import { User } from "lucide-react";
+import Icon from "@/components/ui/Icon";
+import { faIcon } from "@/components/ui/icon-map";
 
 // Account links shown above the auth action. Routes are placeholders until
 // their pages ship in a later phase (same convention as the nav links).
@@ -76,7 +79,7 @@ export default function EmployerProfileMenu() {
         {initials ? (
           <span aria-hidden="true">{initials}</span>
         ) : (
-          <i className="fas fa-user" aria-hidden="true" />
+          <Icon icon={User} />
         )}
       </button>
 
@@ -97,7 +100,7 @@ export default function EmployerProfileMenu() {
               className="profile-dropdown-link"
               onClick={close}
             >
-              <i className={`fas ${link.icon}`} aria-hidden="true" />
+              <Icon icon={faIcon(link.icon)} />
               {link.label}
             </Link>
           ))}

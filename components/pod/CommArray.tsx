@@ -2,6 +2,8 @@
 // Web Speech API wiring will land in a later sprint — this matches the
 // initial DOM state of the legacy resources.html for CSS parity.
 
+import { Gauge, Hash, Mic, RadioTower, Shuffle, Square, Timer, TriangleAlert } from "lucide-react";
+import Icon from "@/components/ui/Icon";
 export default function CommArray() {
   return (
     <section
@@ -11,7 +13,7 @@ export default function CommArray() {
     >
       <header className="pod-head">
         <p className="pod-eyebrow">
-          <i className="fas fa-tower-broadcast" /> Orbital Practice
+          <Icon icon={RadioTower} /> Orbital Practice
         </p>
         <h2 className="pod-title">Communication Array</h2>
         <p className="pod-subtitle" id="podPackLabel">
@@ -28,7 +30,7 @@ export default function CommArray() {
           brief. Speak naturally — the array will listen.
         </p>
         <button type="button" className="pod-reroll" id="podReroll" hidden>
-          <i className="fas fa-shuffle" /> New Prompt
+          <Icon icon={Shuffle} /> New Prompt
         </button>
       </div>
 
@@ -38,7 +40,7 @@ export default function CommArray() {
           <div className="core-ring ring-1" />
           <div className="core-ring ring-2" />
           <div className="core-dot">
-            <i className="fas fa-microphone" />
+            <Icon icon={Mic} />
           </div>
         </div>
         <span className="array-status" id="podArrayStatus">
@@ -58,15 +60,15 @@ export default function CommArray() {
         </div>
         <div className="sig-stats">
           <span>
-            <i className="fas fa-stopwatch" />{" "}
+            <Icon icon={Timer} />{" "}
             <strong id="sigTime">0:00</strong>
           </span>
           <span>
-            <i className="fas fa-gauge-high" />{" "}
+            <Icon icon={Gauge} />{" "}
             <strong id="sigWpm">—</strong> wpm
           </span>
           <span>
-            <i className="fas fa-hashtag" />{" "}
+            <Icon icon={Hash} />{" "}
             <strong id="sigWords">0</strong> words
           </span>
         </div>
@@ -86,17 +88,17 @@ export default function CommArray() {
           disabled
         >
           <span className="btn-pulse" aria-hidden="true" />
-          <i className="fas fa-microphone" />
+          <Icon icon={Mic} />
           <span>Start Practice</span>
         </button>
         <button type="button" className="pod-btn pod-stop" id="podStop" hidden>
-          <i className="fas fa-stop" />
+          <Icon icon={Square} />
           <span>End Session</span>
         </button>
       </div>
 
       <p className="pod-unsupported" id="podUnsupported" hidden>
-        <i className="fas fa-triangle-exclamation" />
+        <Icon icon={TriangleAlert} />
         Voice practice needs Chrome, Edge, or Safari with microphone access.
       </p>
     </section>

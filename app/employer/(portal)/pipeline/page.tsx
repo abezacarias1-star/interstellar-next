@@ -4,6 +4,8 @@ import Link from "next/link";
 import TalentCard from "@/components/employer/TalentCard";
 import { fetchSavedCandidateIds } from "@/lib/pipeline.server";
 import { fetchTalentProfilesByIds } from "@/lib/talent.server";
+import { Bookmark, SatelliteDish } from "lucide-react";
+import Icon from "@/components/ui/Icon";
 
 export const metadata: Metadata = {
   title: "Talent Pipeline — InternStellar Employers",
@@ -47,7 +49,7 @@ export default async function EmployerPipelinePage() {
           {/* Weight/tracking come from the global h1–h6 rule (un-layered,
               beats utilities) — only the size utility has any effect. */}
           <h2 className="m-0 text-lg">
-            <i className="fas fa-bookmark mr-2 text-[#00cfff]" />
+            <Icon icon={Bookmark} className="mr-2 text-[var(--color-accent)]" />
             Saved Candidates
             <span className="ml-2 text-sm font-normal opacity-50">
               {candidates.length} saved
@@ -62,7 +64,7 @@ export default async function EmployerPipelinePage() {
 
         {candidates.length === 0 ? (
           <div className="nebula-empty" role="status">
-            <i className="fas fa-bookmark" aria-hidden="true" />
+            <Icon icon={Bookmark} />
             <h3>Your pipeline is empty</h3>
             <p>
               Head to the Talent Radar to discover candidates and bookmark the
@@ -72,7 +74,7 @@ export default async function EmployerPipelinePage() {
               href="/employer/dashboard"
               className="btn-primary mt-2 inline-flex items-center gap-2"
             >
-              <i className="fas fa-satellite-dish" aria-hidden="true" /> Scan
+              <Icon icon={SatelliteDish} /> Scan
               the Talent Radar
             </Link>
           </div>

@@ -7,6 +7,9 @@ import MissionControl from "@/components/resources/MissionControl";
 import ResourceCard from "@/components/resources/ResourceCard";
 import { RESOURCES, type ResourceCategory } from "@/lib/resources";
 import type { ResolvedRoadmap } from "@/lib/roadmap.definitions";
+import { Satellite, Search } from "lucide-react";
+import Icon from "@/components/ui/Icon";
+import { faIcon } from "@/components/ui/icon-map";
 
 type CategoryFilter = "all" | ResourceCategory;
 
@@ -91,7 +94,7 @@ export default function ResourcesClient({
                   type="button"
                   aria-label="Search"
                 >
-                  <i className="fas fa-magnifying-glass" />
+                  <Icon icon={Search} />
                 </button>
               </div>
 
@@ -111,7 +114,7 @@ export default function ResourcesClient({
                   >
                     {cat.icon ? (
                       <>
-                        <i className={`fas ${cat.icon}`} /> {cat.label}
+                        <Icon icon={faIcon(cat.icon)} /> {cat.label}
                       </>
                     ) : (
                       cat.label
@@ -128,7 +131,7 @@ export default function ResourcesClient({
             <div id="nebula-grid" className="nebula-grid" aria-live="polite">
               {matches.length === 0 ? (
                 <div className="nebula-empty">
-                  <i className="fas fa-satellite" />
+                  <Icon icon={Satellite} />
                   <h3>No resources in range</h3>
                   <p>Try a different category or clear the search field.</p>
                 </div>

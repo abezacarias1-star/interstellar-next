@@ -17,6 +17,8 @@ import type { SavedSkillGapAnalysis } from "@/lib/skill-gap";
 import { uploadProfileImage, uploadProjectCover } from "@/lib/storage";
 
 import { updateProfileAction } from "./actions";
+import { Briefcase, Circle, FileText, GraduationCap, LoaderCircle, Network, Play, Rocket, TriangleAlert, User, UserRound } from "lucide-react";
+import Icon from "@/components/ui/Icon";
 
 type Tab = "projects" | "about";
 
@@ -281,7 +283,7 @@ export default function ProfileClient({
 
           {saveError ? (
             <div className="profile-save-error" role="alert">
-              <i className="fas fa-exclamation-triangle" /> {saveError.message}
+              <Icon icon={TriangleAlert} /> {saveError.message}
               {saveError.code === "unauthenticated" ? (
                 <>
                   {" "}
@@ -295,19 +297,19 @@ export default function ProfileClient({
 
           {uploadError ? (
             <div className="profile-save-error" role="alert">
-              <i className="fas fa-exclamation-triangle" /> {uploadError}
+              <Icon icon={TriangleAlert} /> {uploadError}
             </div>
           ) : null}
 
           {isSaving ? (
             <div className="profile-save-status" aria-live="polite">
-              <i className="fas fa-circle-notch fa-spin" /> Saving…
+              <Icon icon={LoaderCircle} className="animate-spin" /> Saving…
             </div>
           ) : null}
 
           {isUploadingAvatar || isUploadingBanner ? (
             <div className="profile-save-status" aria-live="polite">
-              <i className="fas fa-circle-notch fa-spin" /> Uploading image…
+              <Icon icon={LoaderCircle} className="animate-spin" /> Uploading image…
             </div>
           ) : null}
 
@@ -318,7 +320,7 @@ export default function ProfileClient({
               data-tab="projects"
               onClick={() => setTab("projects")}
             >
-              <i className="fas fa-project-diagram" /> Projects
+              <Icon icon={Network} /> Projects
             </button>
             <button
               type="button"
@@ -326,7 +328,7 @@ export default function ProfileClient({
               data-tab="about"
               onClick={() => setTab("about")}
             >
-              <i className="fas fa-user" /> About Me
+              <Icon icon={User} /> About Me
             </button>
           </div>
 
@@ -359,7 +361,7 @@ export default function ProfileClient({
             <div className="profile-about-grid">
               <div className="content-panel profile-bio-card">
                 <h3>
-                  <i className="fas fa-user-astronaut" /> About Me
+                  <Icon icon={UserRound} /> About Me
                 </h3>
                 <p
                   className="profile-bio-text"
@@ -381,14 +383,12 @@ export default function ProfileClient({
               >
                 <div className="resume-sync-header">
                   <h3>
-                    <i className="fas fa-file-alt" /> InternStellar Resume
+                    <Icon icon={FileText} /> InternStellar Resume
                   </h3>
                   <span className="resume-sync-badge" id="resumeSyncBadge">
-                    <i
-                      className="fas fa-circle"
+                    <Icon icon={Circle}
                       id="resumeSyncDot"
-                      style={resumeSync ? { color: "#7fffb2" } : undefined}
-                    />
+                      style={resumeSync ? { color: "#7fffb2" } : undefined} />
                     <span id="resumeSyncStatus">
                       {resumeSync ? "Synced" : "Not synced"}
                     </span>
@@ -399,18 +399,18 @@ export default function ProfileClient({
                     <div className="resume-sync-info">
                       {resumeSync.name ? (
                         <div className="resume-sync-row">
-                          <i className="fas fa-user" />{" "}
+                          <Icon icon={User} />{" "}
                           <strong>{resumeSync.name}</strong>
                         </div>
                       ) : null}
                       {resumeSync.role ? (
                         <div className="resume-sync-row">
-                          <i className="fas fa-briefcase" /> {resumeSync.role}
+                          <Icon icon={Briefcase} /> {resumeSync.role}
                         </div>
                       ) : null}
                       {resumeSync.school ? (
                         <div className="resume-sync-row">
-                          <i className="fas fa-graduation-cap" />{" "}
+                          <Icon icon={GraduationCap} />{" "}
                           {resumeSync.school}
                         </div>
                       ) : null}
@@ -428,7 +428,7 @@ export default function ProfileClient({
                   className="btn-primary resume-sync-cta"
                   id="resumeSyncCta"
                 >
-                  <i className="fas fa-rocket" /> Open Resume Builder
+                  <Icon icon={Rocket} /> Open Resume Builder
                 </a>
               </div>
 
@@ -446,7 +446,7 @@ export default function ProfileClient({
           >
             <div className="im-header">
               <div className="im-header-icon">
-                <i className="fas fa-user-tie" />
+                <Icon icon={UserRound} />
               </div>
               <div className="im-header-text">
                 <h2>Interview Mirror</h2>
@@ -478,7 +478,7 @@ export default function ProfileClient({
             <div className="im-start" id="imStart">
               <div className="im-persona-card" id="imPersonaCard">
                 <div className="im-persona-avatar" id="imPersonaAvatar">
-                  <i className="fas fa-user-tie" />
+                  <Icon icon={UserRound} />
                 </div>
                 <div className="im-persona-info">
                   <div className="im-persona-name" id="imPersonaName">
@@ -498,7 +498,7 @@ export default function ProfileClient({
                 id="imStartBtn"
                 disabled
               >
-                <i className="fas fa-play" /> Start Mock Interview
+                <Icon icon={Play} /> Start Mock Interview
               </button>
             </div>
           </section>
@@ -562,7 +562,7 @@ export function ProfileEmptyState() {
         <main className="page-content profile-page-content">
           <div className="profile-empty-state content-panel" role="alert">
             <h2>
-              <i className="fas fa-triangle-exclamation" /> Profile not found
+              <Icon icon={TriangleAlert} /> Profile not found
             </h2>
             <p>
               We couldn&rsquo;t find a profile for your account. Try signing out

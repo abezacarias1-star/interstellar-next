@@ -10,6 +10,9 @@ import {
   type Internship,
 } from "@/lib/internships";
 import type { ProfileDb } from "@/lib/profile";
+import { LoaderCircle, Satellite, SatelliteDish, Sparkles, Star } from "lucide-react";
+import Icon from "@/components/ui/Icon";
+import { faIcon } from "@/components/ui/icon-map";
 
 type SortKey = "match" | "exclusive" | "az" | "newest";
 
@@ -185,7 +188,9 @@ export default function ExploreClient({
             <div className="exp-match-banner" id="expMatchBanner">
               {hasProfile ? (
                 <>
-                  <span className="exp-banner-icon">🌟</span>
+                  <span className="exp-banner-icon">
+                    <Icon icon={Sparkles} />
+                  </span>
                   <span>
                     {firstName ? `Hi ${firstName}! ` : ""}You have{" "}
                     <strong>
@@ -198,7 +203,9 @@ export default function ExploreClient({
                 </>
               ) : (
                 <>
-                  <span className="exp-banner-icon">🛰</span>
+                  <span className="exp-banner-icon">
+                    <Icon icon={Satellite} />
+                  </span>
                   <span>
                     Set up your <a href="/profile">Profile</a> or{" "}
                     <a href="/resume">Resume</a> to see personalized match
@@ -239,7 +246,7 @@ export default function ExploreClient({
                 >
                   {cat.icon ? (
                     <>
-                      <i className={`fas ${cat.icon}`} /> {cat.label}
+                      <Icon icon={faIcon(cat.icon)} /> {cat.label}
                     </>
                   ) : (
                     cat.label
@@ -270,7 +277,7 @@ export default function ExploreClient({
               {results.length === 0 ? (
                 <div className="explore-empty">
                   <div className="explore-empty-icon">
-                    <i className="fas fa-satellite-dish" />
+                    <Icon icon={SatelliteDish} />
                   </div>
                   <h3>No internships found</h3>
                   <p>Try a different category or clear the search field.</p>
@@ -316,14 +323,14 @@ export default function ExploreClient({
                 <>
                   {" "}
                   <span className="exc-badge">
-                    <i className="fas fa-star" /> Exclusive
+                    <Icon icon={Star} /> Exclusive
                   </span>
                 </>
               ) : null}
             </p>
             <h2 className="exp-modal-role">{selected.roleTitle}</h2>
             <div className="exp-modal-location">
-              <i className={`fas ${locationIcon(selected.location)}`} />{" "}
+              <Icon icon={faIcon(locationIcon(selected.location))} />{" "}
               {selected.location || ""}
             </div>
             <p className="exp-modal-desc">{selected.description || ""}</p>
@@ -360,7 +367,7 @@ export function ExploreLoadingFallback() {
             aria-busy="true"
             aria-live="polite"
           >
-            <i className="fas fa-circle-notch fa-spin" /> Loading internships…
+            <Icon icon={LoaderCircle} className="animate-spin" /> Loading internships…
           </div>
         </main>
       </div>
