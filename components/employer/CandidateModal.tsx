@@ -13,6 +13,7 @@ import type { DDSection } from "@/lib/profile-deepdive";
 import type { TalentProfile } from "@/lib/talent";
 import { ArrowLeft, Bookmark, X } from "lucide-react";
 import Icon from "@/components/ui/Icon";
+import { faIcon } from "@/components/ui/icon-map";
 
 interface CandidateModalProps {
   talent: TalentProfile;
@@ -74,7 +75,7 @@ function SectionBody({ section }: { section: DDSection }) {
         <ul className="dd-icon-list">
           {section.items.map((item) => (
             <li className="dd-icon-list-item" key={item.label}>
-              <i className={item.icon} aria-hidden="true" />
+              <Icon icon={faIcon(item.icon)} />
               <span>{item.label}</span>
             </li>
           ))}
@@ -104,7 +105,7 @@ function SectionBody({ section }: { section: DDSection }) {
                   <span className="dd-timeline-date">{item.date}</span>
                 </div>
                 <div className="dd-timeline-org">
-                  <i className={item.icon} style={{ color: item.color }} />{" "}
+                  <Icon icon={faIcon(item.icon)} style={{ color: item.color }} />{" "}
                   {item.org}
                 </div>
                 <p className="dd-timeline-desc">{item.desc}</p>
@@ -241,7 +242,7 @@ export default function CandidateModal({
         <div className="dd-content" style={{ opacity: open ? 1 : 0 }}>
           <header className="dd-header">
             <div className="dd-header-icon">
-              <i className={deepDive.icon} aria-hidden="true" />
+              <Icon icon={faIcon(deepDive.icon)} />
             </div>
             <div className="dd-header-text">
               <h2 className="dd-title">{talent.name}</h2>

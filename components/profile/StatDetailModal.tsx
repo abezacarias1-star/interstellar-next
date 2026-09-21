@@ -19,6 +19,7 @@ import {
 } from "@/lib/profile-deepdive";
 import { ArrowLeft, Award } from "lucide-react";
 import Icon from "@/components/ui/Icon";
+import { faIcon } from "@/components/ui/icon-map";
 
 interface StatDetailModalProps {
   statKey: StatKey;
@@ -91,7 +92,7 @@ function SectionBody({ section }: { section: DDSection }) {
         <ul className="dd-icon-list">
           {section.items.map((item) => (
             <li className="dd-icon-list-item" key={item.label}>
-              <i className={item.icon} />
+              <Icon icon={faIcon(item.icon)} />
               <span>{item.label}</span>
             </li>
           ))}
@@ -121,7 +122,7 @@ function SectionBody({ section }: { section: DDSection }) {
                   <span className="dd-timeline-date">{item.date}</span>
                 </div>
                 <div className="dd-timeline-org">
-                  <i className={item.icon} style={{ color: item.color }} />{" "}
+                  <Icon icon={faIcon(item.icon)} style={{ color: item.color }} />{" "}
                   {item.org}
                 </div>
                 <p className="dd-timeline-desc">{item.desc}</p>
@@ -252,7 +253,7 @@ export default function StatDetailModal({
         <div className="dd-content" style={{ opacity: open ? 1 : 0 }}>
           <header className="dd-header">
             <div className="dd-header-icon">
-              <i className={data.icon} />
+              <Icon icon={faIcon(data.icon)} />
             </div>
             <div className="dd-header-text">
               <h2 className="dd-title">{data.title}</h2>
