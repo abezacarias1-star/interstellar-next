@@ -9,6 +9,7 @@ import {
   buildTranscriptUserMessage,
   parseTranscriptGpa,
 } from "@/lib/upload-transcript.server";
+import { UPLOAD_DAILY_CAP, consumeDailyQuota } from "@/lib/usage-quota.server";
 
 // Transcript → cumulative-GPA extraction endpoint.
 //
@@ -23,29 +24,15 @@ import {
 // No auto-persist: the extracted GPA is returned for the user to confirm on
 // the client (same "review before save" rule as the resume flow).
 //
-// Rate limit: shares the 5-upload/UTC-day counter on public.profiles with the
-// resume uploader (last_upload_at / uploads_today_count) — one document-upload
-// budget per user per day.
+// Rate limit: shares the "document_upload" quota in public.usage_quotas
+// (migration 0017) with the resume uploader: one document-upload budget per
+// user per UTC day, which users can't reset.
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
 const ACCEPTED_TYPES = new Set(["application/pdf", "text/plain"]);
-const UPLOAD_DAILY_CAP = 5;
-
-interface ProfileRateRow {
-  last_upload_at: string | null;
-  uploads_today_count: number | null;
-}
-
-function isSameUtcDate(a: Date, b: Date): boolean {
-  return (
-    a.getUTCFullYear() === b.getUTCFullYear() &&
-    a.getUTCMonth() === b.getUTCMonth() &&
-    a.getUTCDate() === b.getUTCDate()
-  );
-}
 
 export async function POST(request: Request): Promise<Response> {
   const supabase = await getSupabaseServerClient();
@@ -94,43 +81,22 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   // ── Rate limit check (shared document-upload budget) ──────────────────────
-  // Counter resets when last_upload_at falls on a different UTC day. We persist
-  // the increment before the model call — failed/aborted parses still count,
-  // the conservative use-it-or-lose-it choice mirrored from the resume route.
-  const now = new Date();
+  // The slot is spent before the model call, so failed/aborted parses still
+  // count, the conservative use-it-or-lose-it choice mirrored from the resume
+  // route. Check and increment are one atomic DB call.
+  let allowed: boolean;
   try {
-    const { data: rateRow, error: rateErr } = await supabase
-      .from("profiles")
-      .select("last_upload_at, uploads_today_count")
-      .eq("id", user.id)
-      .maybeSingle<ProfileRateRow>();
-    if (rateErr) throw rateErr;
-
-    const last = rateRow?.last_upload_at
-      ? new Date(rateRow.last_upload_at)
-      : null;
-    const sameDay = last !== null && isSameUtcDate(last, now);
-    const currentCount = sameDay ? rateRow?.uploads_today_count ?? 0 : 0;
-
-    if (currentCount >= UPLOAD_DAILY_CAP) {
-      const env = errorJson(
-        null,
-        "rate_limited",
-        `You've reached today's upload limit (${UPLOAD_DAILY_CAP}). Try again tomorrow.`,
-      );
-      return Response.json(env.body, { status: env.status });
-    }
-
-    const { error: updateErr } = await supabase
-      .from("profiles")
-      .update({
-        last_upload_at: now.toISOString(),
-        uploads_today_count: currentCount + 1,
-      } as never)
-      .eq("id", user.id);
-    if (updateErr) throw updateErr;
+    allowed = await consumeDailyQuota("document_upload", UPLOAD_DAILY_CAP);
   } catch (err) {
     const env = errorJson(err, "persist_failed");
+    return Response.json(env.body, { status: env.status });
+  }
+  if (!allowed) {
+    const env = errorJson(
+      null,
+      "rate_limited",
+      `You've reached today's upload limit (${UPLOAD_DAILY_CAP}). Try again tomorrow.`,
+    );
     return Response.json(env.body, { status: env.status });
   }
 

@@ -279,7 +279,6 @@ export type Database = {
           gpa: string
           grad_year: string
           id: string
-          last_upload_at: string | null
           major: string
           name: string
           projects: Json
@@ -289,7 +288,6 @@ export type Database = {
           technical_skills: Json
           university: string
           updated_at: string
-          uploads_today_count: number
           years_exp: string
         }
         Insert: {
@@ -304,7 +302,6 @@ export type Database = {
           gpa?: string
           grad_year?: string
           id: string
-          last_upload_at?: string | null
           major?: string
           name?: string
           projects?: Json
@@ -314,7 +311,6 @@ export type Database = {
           technical_skills?: Json
           university?: string
           updated_at?: string
-          uploads_today_count?: number
           years_exp?: string
         }
         Update: {
@@ -329,7 +325,6 @@ export type Database = {
           gpa?: string
           grad_year?: string
           id?: string
-          last_upload_at?: string | null
           major?: string
           name?: string
           projects?: Json
@@ -339,7 +334,6 @@ export type Database = {
           technical_skills?: Json
           university?: string
           updated_at?: string
-          uploads_today_count?: number
           years_exp?: string
         }
         Relationships: []
@@ -608,11 +602,39 @@ export type Database = {
           },
         ]
       }
+      usage_quotas: {
+        Row: {
+          bucket: string
+          last_used_at: string
+          used: number
+          user_id: string
+          window_day: string
+        }
+        Insert: {
+          bucket: string
+          last_used_at?: string
+          used?: number
+          user_id: string
+          window_day: string
+        }
+        Update: {
+          bucket?: string
+          last_used_at?: string
+          used?: number
+          user_id?: string
+          window_day?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      consume_daily_quota: {
+        Args: { p_bucket: string; p_daily_cap: number }
+        Returns: boolean
+      }
       get_public_orbit: {
         Args: { p_token: string }
         Returns: {
