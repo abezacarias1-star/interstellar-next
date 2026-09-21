@@ -87,19 +87,16 @@ describe('EmployerProfileMenu dropdown', () => {
     expect(screen.queryByRole('menu')).toBeNull()
   })
 
-  it('lists Company Profile and Settings above the auth action', async () => {
+  it('lists Company Profile above the auth action', async () => {
     const user = userEvent.setup()
     render(<EmployerProfileMenu />)
 
     await user.click(getAvatar())
 
+    // Only links whose routes exist — no /employer/settings page yet.
     const items = screen.getAllByRole('menuitem')
-    expect(items.map((i) => i.textContent)).toEqual([
-      'Company Profile',
-      'Settings',
-    ])
+    expect(items.map((i) => i.textContent)).toEqual(['Company Profile'])
     expect(items[0]).toHaveAttribute('href', '/employer/company')
-    expect(items[1]).toHaveAttribute('href', '/employer/settings')
 
     // AuthButton renders as the final row of the menu.
     const menu = screen.getByRole('menu')
@@ -145,7 +142,7 @@ describe('EmployerProfileMenu dropdown', () => {
     render(<EmployerProfileMenu />)
 
     await user.click(getAvatar())
-    await user.click(screen.getByRole('menuitem', { name: 'Settings' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Company Profile' }))
 
     expect(screen.queryByRole('menu')).toBeNull()
   })

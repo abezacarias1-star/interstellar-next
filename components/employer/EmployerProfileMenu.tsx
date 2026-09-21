@@ -9,11 +9,10 @@ import { User } from "lucide-react";
 import Icon from "@/components/ui/Icon";
 import { faIcon } from "@/components/ui/icon-map";
 
-// Account links shown above the auth action. Routes are placeholders until
-// their pages ship in a later phase (same convention as the nav links).
+// Account links shown above the auth action. Only add an entry once its route
+// exists under app/employer — there is no account settings page yet.
 const MENU_LINKS = [
   { href: "/employer/company", label: "Company Profile", icon: "fa-building" },
-  { href: "/employer/settings", label: "Settings", icon: "fa-gear" },
 ];
 
 // "Acme Recruiting" -> "AR", "jane.doe@acme.com" -> "JD", "casey" -> "CA".
