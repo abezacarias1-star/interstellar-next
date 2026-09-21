@@ -15,7 +15,7 @@ import {
   type ResumeData,
   type ResumeTemplate,
 } from "@/lib/resume";
-import type { StellaMessage } from "@/lib/stella";
+import { mergeStellaPartial, type StellaMessage } from "@/lib/stella";
 import {
   parseUploadedResumeData,
   stripDataPreamble,
@@ -149,6 +149,18 @@ export default function ResumeClient({
       });
     },
     [startStream],
+  );
+
+  // ── Stella chat merge ──────────────────────────────────────────────────
+  // The chat route merges each reply's <data> block into public.resumes on
+  // the server, which never updates this component's state. Apply the same
+  // block here with the same rules, so the preview updates live and the
+  // next persist() includes it instead of overwriting it with stale data.
+  const handleStellaMerged = useCallback(
+    (partial: Partial<ResumeData>) => {
+      setData((prev) => mergeStellaPartial(prev, partial));
+    },
+    [],
   );
 
   const handleCancelUpload = useCallback(() => {
@@ -517,6 +529,7 @@ export default function ResumeClient({
               data={data}
               initialMessages={initialStellaMessages}
               onBack={() => setScene("landing")}
+              onMerged={handleStellaMerged}
             />
           ) : null}
 

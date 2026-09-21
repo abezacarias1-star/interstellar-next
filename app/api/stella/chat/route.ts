@@ -9,9 +9,12 @@ import {
   getMessages,
   getOrCreateConversation,
   mergeStellaResumeData,
-  parseDataBlock,
 } from "@/lib/stella.server";
-import { STELLA_MESSAGE_CAP, STELLA_SYSTEM_PROMPT } from "@/lib/stella";
+import {
+  parseDataBlock,
+  STELLA_MESSAGE_CAP,
+  STELLA_SYSTEM_PROMPT,
+} from "@/lib/stella";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 // Streaming chat endpoint for Stella Resume Chat.
@@ -24,6 +27,12 @@ import { getSupabaseServerClient } from "@/lib/supabase/server";
 // belongs to the authenticated user (one per user — UNIQUE constraint),
 // so we don't trust a client-supplied conversationId; we look it up from
 // the session.
+//
+// The <data>{...}</data> block is applied twice, with the same parser and
+// merge rules from `lib/stella.ts`: here in `onFinish` (into public.resumes),
+// and by StellaChat, which merges it into ResumeClient's state the moment the
+// block has streamed in. Nothing in `onFinish` reaches the client, so without
+// the client-side copy the form's next save would overwrite what was merged.
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -112,15 +121,28 @@ export async function POST(request: Request): Promise<Response> {
       // Token budget — keeps replies short per the system prompt.
       // Stella aims for 2-3 sentences plus a small <data> JSON block.
       maxOutputTokens: 600,
+      // Stop generating when the client goes away (e.g. it leaves the chat
+      // scene mid-reply, which aborts the fetch). An abort before generation
+      // finishes skips `onFinish`. It can't cover a disconnect in the brief
+      // window after the model finishes but before the client receives the
+      // closing </data>: the server still merges then, and the client never
+      // applies that block to its own state.
+      abortSignal: request.signal,
       onFinish: async ({ text: assistantText }) => {
         // Persist the assistant turn verbatim (including any <data>{...}</data>
         // block) so we have full audit trail. Rendering strips the block.
-        await appendMessage(
-          conversation.id,
-          user.id,
-          "assistant",
-          assistantText,
-        );
+        // A failure here must not skip the merge below: the client has
+        // already applied this reply's <data> block to its state.
+        try {
+          await appendMessage(
+            conversation.id,
+            user.id,
+            "assistant",
+            assistantText,
+          );
+        } catch (appendErr) {
+          console.error("Stella assistant message save failed:", appendErr);
+        }
 
         // If Stella collected structured data, merge it into the resume.
         const partial = parseDataBlock(assistantText);
@@ -128,8 +150,9 @@ export async function POST(request: Request): Promise<Response> {
           try {
             const { touched } = await mergeStellaResumeData(user.id, partial);
             if (touched) {
-              // Live-preview magic: invalidate /resume so the form scene's
-              // RSC re-fetches and the user sees the field populate.
+              // Mounted clients already applied the block themselves (see
+              // the header comment); this only keeps the next /resume load
+              // from serving a stale RSC payload.
               revalidatePath("/resume");
             }
           } catch (mergeErr) {

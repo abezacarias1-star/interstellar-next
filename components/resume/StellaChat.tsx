@@ -15,6 +15,8 @@ import Button from "@/components/ui/Button";
 import { useStreamingText } from "@/hooks/useStreamingText";
 import type { ResumeData } from "@/lib/resume";
 import {
+  hasDataBlock,
+  parseDataBlock,
   STELLA_MESSAGE_CAP,
   stripDataBlocks,
   type StellaMessage,
@@ -26,6 +28,13 @@ interface StellaChatProps {
   data: ResumeData;
   initialMessages: StellaMessage[];
   onBack: () => void;
+  /**
+   * Receives the parsed <data> partial of each reply as soon as the block
+   * has streamed in. The route merges the same block into public.resumes,
+   * so the parent must apply it to its own state (`mergeStellaPartial`) or
+   * its next save will overwrite what Stella collected.
+   */
+  onMerged: (partial: Partial<ResumeData>) => void;
 }
 
 interface RenderMessage {
@@ -48,6 +57,7 @@ export default function StellaChat({
   data,
   initialMessages,
   onBack,
+  onMerged,
 }: StellaChatProps) {
   // Raw model output (including <data> blocks) lives here. Render-time
   // stripping in <ChatBubble> hides the envelope from the viewer.
@@ -92,6 +102,13 @@ export default function StellaChat({
       ]);
       setIsStreaming(true);
 
+      // Hand the reply's <data> block to the parent once, as soon as it has
+      // closed, rather than in onDone: the route runs its own merge (and the
+      // DB writes) between the last token and the end of the stream, and a
+      // user who leaves the chat in that window unmounts us and aborts the
+      // stream before onDone fires.
+      let dataHandled = false;
+
       await startStream({
         url: "/api/stella/chat",
         body: { text },
@@ -101,6 +118,11 @@ export default function StellaChat({
               m.id === assistantId ? { ...m, content: acc } : m,
             ),
           );
+          if (!dataHandled && hasDataBlock(acc)) {
+            dataHandled = true;
+            const partial = parseDataBlock(acc);
+            if (partial && Object.keys(partial).length > 0) onMerged(partial);
+          }
         },
         onError: (message) => {
           setError(message);
@@ -110,7 +132,7 @@ export default function StellaChat({
 
       setIsStreaming(false);
     },
-    [startStream],
+    [startStream, onMerged],
   );
 
   const handleSubmit = useCallback(
